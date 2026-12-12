@@ -13,12 +13,12 @@ import Foundation
 /// with the other external providers through `NativeExternalAIService`.
 @MainActor
 class NativeNVIDIAService: NativeExternalAIService {
-    static let modelIdentifier = "minimaxai/minimax-m3"
+    static let modelIdentifier = "minimaxai/minimax-m3.1-flash"
 
     private var nvidiaModelLanes: [ZAIModelLane] = [
         ZAIModelLane(
-            name: "minimaxai/minimax-m3",
-            displayName: "MiniMax-M3",
+            name: "minimaxai/minimax-m3.1-flash",
+            displayName: "MiniMax-M3.1-Flash",
             maxConcurrent: 2
         ),
         ZAIModelLane(
@@ -27,8 +27,8 @@ class NativeNVIDIAService: NativeExternalAIService {
             maxConcurrent: 2
         ),
         ZAIModelLane(
-            name: "deepseek-ai/deepseek-v4-flash",
-            displayName: "DeepSeek-V4-Flash",
+            name: "deepseek-ai/deepseek-v4-flash-0731",
+            displayName: "DeepSeek-V4-Flash-0731",
             maxConcurrent: 2
         )
     ]
@@ -297,7 +297,7 @@ class NativeNVIDIAService: NativeExternalAIService {
         thinkingEnabled: Bool
     ) {
         let model = payload["model"] as? String ?? ""
-        if model == "deepseek-ai/deepseek-v4-flash" {
+        if model.hasPrefix("deepseek-ai/deepseek-v4-flash") {
             payload["top_p"] = 0.95
             if payload["temperature"] == nil || thinkingEnabled {
                 payload["temperature"] = 1.0
@@ -309,7 +309,7 @@ class NativeNVIDIAService: NativeExternalAIService {
                 ]
             }
         } else {
-            // MiniMax-M3 or Kimi-K2.6
+            // MiniMax-M3.1-Flash or Kimi-K2.6
             payload["top_p"] = 0.90
             if payload["temperature"] == nil {
                 payload["temperature"] = 0.6

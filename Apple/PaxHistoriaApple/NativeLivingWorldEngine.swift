@@ -546,9 +546,10 @@ struct LivingWorldState: Codable {
     var pendingDecision: LWDecisionEvent?
     var eventFlags: [String] = []
     var completedChainEvents: [String] = []
+    var interactiveDecisionsEnabled = false
 
     private enum CodingKeys: String, CodingKey {
-        case worldSeed, dayIndex, goods, market, countries, relations, pacts, wars, history, playerCountryCode, pendingWorldHash, language, pendingDecision, eventFlags, completedChainEvents
+        case worldSeed, dayIndex, goods, market, countries, relations, pacts, wars, history, playerCountryCode, pendingWorldHash, language, pendingDecision, eventFlags, completedChainEvents, interactiveDecisionsEnabled
     }
 
     init(
@@ -566,7 +567,8 @@ struct LivingWorldState: Codable {
         language: NativeGameLanguage = .english,
         pendingDecision: LWDecisionEvent? = nil,
         eventFlags: [String] = [],
-        completedChainEvents: [String] = []
+        completedChainEvents: [String] = [],
+        interactiveDecisionsEnabled: Bool = false
     ) {
         self.worldSeed = worldSeed
         self.dayIndex = dayIndex
@@ -583,6 +585,7 @@ struct LivingWorldState: Codable {
         self.pendingDecision = pendingDecision
         self.eventFlags = eventFlags
         self.completedChainEvents = completedChainEvents
+        self.interactiveDecisionsEnabled = interactiveDecisionsEnabled
     }
 
     /// Tolerant decode: older saves without new fields default safely.
@@ -603,6 +606,7 @@ struct LivingWorldState: Codable {
         pendingDecision = try container.decodeIfPresent(LWDecisionEvent.self, forKey: .pendingDecision)
         eventFlags = try container.decodeIfPresent([String].self, forKey: .eventFlags) ?? []
         completedChainEvents = try container.decodeIfPresent([String].self, forKey: .completedChainEvents) ?? []
+        interactiveDecisionsEnabled = try container.decodeIfPresent(Bool.self, forKey: .interactiveDecisionsEnabled) ?? false
     }
 
     var today: LWDate {
@@ -667,11 +671,11 @@ enum LivingWorldFactory {
         ("DEU", "Germany", 0.85, 65),
         ("FRA", "France", 0.75, 42),
         ("RUS", "Russia", 0.45, 110),
-        ("JAP", "Japan", 0.6, 70),
+        ("JPN", "Japan", 0.6, 70),
         ("ITA", "Italy", 0.55, 44),
         ("BRA", "Brazil", 0.3, 38),
         ("IND", "British India", 0.25, 340),
-        ("CHI", "China", 0.2, 480),
+        ("CHN", "China", 0.2, 480),
         ("ZAF", "South Africa", 0.4, 48),
         ("AUS", "Australia", 0.65, 22)
     ]
@@ -693,9 +697,23 @@ enum LivingWorldFactory {
         ]
     }
 
+    static func canonicalCode(_ code: String) -> String {
+        switch code.uppercased() {
+        case "JAP": "JPN"
+        case "CHI": "CHN"
+        default: code.uppercased()
+        }
+    }
+
     /// Generates a fully procedural 1936 world. `minorCount` minor nations are
     /// derived from the seed; identical seeds produce identical worlds.
-    static func makeWorld(seed: UInt64, playerCode: String?, minorCount: Int = 12) -> LivingWorldState {
+    static func makeWorld(
+        seed: UInt64,
+        playerCode: String?,
+        minorCount: Int = 12,
+        interactiveDecisionsEnabled: Bool = false
+    ) -> LivingWorldState {
+        let resolvedPlayerCode = playerCode.map(canonicalCode)
         let rng = LWRNG(worldSeed: seed, dayIndex: 0)
         var countries: [String: LWCountry] = [:]
 
@@ -711,7 +729,7 @@ enum LivingWorldFactory {
         }
 
         // Ensure the player's chosen country always exists in the world simulation
-        if let player = playerCode, countries[player] == nil {
+        if let player = resolvedPlayerCode, countries[player] == nil {
             let name = CountryCatalog.all.first { $0.code == player }?.name ?? player
             let profile = Native2010WorldModel.profile(for: PlayerCountry(code: player, name: name))
             let industrial = max(0.15, min(0.95, Double(profile.techLevel) / 5.0))
@@ -759,8 +777,9 @@ enum LivingWorldFactory {
             pacts: [],
             wars: [],
             history: [],
-            playerCountryCode: playerCode,
-            pendingWorldHash: nil
+            playerCountryCode: resolvedPlayerCode,
+            pendingWorldHash: nil,
+            interactiveDecisionsEnabled: interactiveDecisionsEnabled
         )
 
         // Initial relations: cores know each other; procedurally mixed.

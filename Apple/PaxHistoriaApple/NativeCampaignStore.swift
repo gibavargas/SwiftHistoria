@@ -140,7 +140,7 @@ final class NativeCampaignStore: ObservableObject {
     nonisolated static let campaignStateEnvelopeFileName = "campaign-state-envelope-v2.json"
     nonisolated static let campaignStateBackupFileName = "campaign-state-backup-v2.json"
     nonisolated static let campaignStateLegacyFileName = "campaign-state-legacy-v1.json"
-    nonisolated static let maximumUserDefaultsCampaignBlobBytes = 512_000
+    nonisolated static let maximumUserDefaultsCampaignBlobBytes = 256_000
     nonisolated static let tursoDatabaseURLKey = "TURSO_DATABASE_URL"
     nonisolated static let tursoAuthTokenKey = "TURSO_AUTH_TOKEN"
 

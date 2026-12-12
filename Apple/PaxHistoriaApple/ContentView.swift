@@ -8,7 +8,6 @@ struct ContentView: View {
     @State private var livingWorldCountry: PlayerCountry?
     @State private var didApplyLaunchConfiguration = false
     @State private var didPrewarmMapData = false
-    @State private var didInstallTerminationHook = false
 
     @State private var hasLivingWorldSave = false
 
@@ -83,18 +82,6 @@ struct ContentView: View {
             // must be synchronous — hence flushPendingPersistence() rather
             // than await waitForPersistence().
             campaignStore.flushPendingPersistence()
-        }
-        .onAppear {
-            if !didInstallTerminationHook {
-                didInstallTerminationHook = true
-                NotificationCenter.default.addObserver(
-                    forName: NSApplication.willTerminateNotification,
-                    object: nil,
-                    queue: .main
-                ) { _ in
-                    campaignStore.flushPendingPersistence()
-                }
-            }
         }
         #endif
         .onChange(of: campaignStore.selectedCountry) { _, newValue in

@@ -1014,13 +1014,13 @@ final class NativeBackendTests: XCTestCase {
         XCTAssertEqual(nvidia.apiKey, "nvapi-test-key")
         XCTAssertEqual(nvidia.providerDisplayName, "NVIDIA NIM")
         XCTAssertEqual(nvidia.apiEndpoint.absoluteString, "https://integrate.api.nvidia.com/v1/chat/completions")
-        XCTAssertEqual(nvidia.modelLanes.map(\.name), ["minimaxai/minimax-m3", "moonshotai/kimi-k2.6", "deepseek-ai/deepseek-v4-flash"])
-        XCTAssertEqual(nvidia.modelLanes.first?.displayName, "MiniMax-M3")
+        XCTAssertEqual(nvidia.modelLanes.map(\.name), ["minimaxai/minimax-m3.1-flash", "moonshotai/kimi-k2.6", "deepseek-ai/deepseek-v4-flash-0731"])
+        XCTAssertEqual(nvidia.modelLanes.first?.displayName, "MiniMax-M3.1-Flash")
         XCTAssertFalse(nvidia.includesThinkingField)
         XCTAssertTrue(nvidia.includesMaxTokensField)
 
         var nvidiaPayload: [String: Any] = [
-            "model": "minimaxai/minimax-m3",
+            "model": "minimaxai/minimax-m3.1-flash",
             "temperature": 0.1,
             "response_format": ["type": "json_object"]
         ]
@@ -1028,13 +1028,13 @@ final class NativeBackendTests: XCTestCase {
         // Temperature from the caller (0.1) is respected
         XCTAssertEqual(nvidiaPayload["temperature"] as? Double, 0.1)
         XCTAssertEqual(nvidiaPayload["top_p"] as? Double, 0.90)
-        // MiniMax-M3 supports response_format, so it stays in the payload
+        // MiniMax-M3.1-Flash supports response_format, so it stays in the payload
         XCTAssertNotNil(nvidiaPayload["response_format"])
         // No Qwen-specific chat_template_kwargs
         XCTAssertNil(nvidiaPayload["chat_template_kwargs"])
 
         var deepseekPayload: [String: Any] = [
-            "model": "deepseek-ai/deepseek-v4-flash",
+            "model": "deepseek-ai/deepseek-v4-flash-0731",
             "response_format": ["type": "json_object"]
         ]
         nvidia.configureProviderPayload(&deepseekPayload, thinkingEnabled: true)
@@ -4061,273 +4061,6 @@ final class NativeBackendTests: XCTestCase {
         XCTAssertNil(decoded.targetCode, "Legacy saves must decode targetCode as nil.")
         XCTAssertTrue(decoded.isPlayerFacing, "Legacy offers must be treated as player-facing.")
     }
-}
-
-@MainActor
-private struct CapturedProviderRequest {
-    var hasReasoningProgress: Bool
-    var prompt: String
-    var maxTokens: Int
-    var responseFormat: String?
-    var thinkingEnabled: Bool
-}
-
-@MainActor
-private final class StubNVIDIAGameService: NativeNVIDIAService {
-    private let shouldFail: Bool
-    var calledSurfaces: [String] = []
-
-    init(defaults: UserDefaults, shouldFail: Bool = false) {
-        self.shouldFail = shouldFail
-        super.init(defaults: defaults)
-    }
-
-    private func failIfNeeded() throws {
-        if shouldFail {
-            throw NativeFoundationModelError.generationFailed("NVIDIA fixture failure")
-        }
-    }
-
-    override func checkReadiness() async -> NativeAIReadiness {
-        calledSurfaces.append("readiness")
-        return shouldFail
-            ? .unavailable("NVIDIA fixture failure")
-            : .available(tokenBudget: "NVIDIA fixture ready; no app-level token cap")
-    }
-
-    override func generateTurn(for _: NativeCampaignState, months _: Int) async throws -> NativeGeneratedTurn {
-        calledSurfaces.append("turn")
-        try failIfNeeded()
-        return NativeGeneratedTurn(events: [], stabilityDelta: 0, summary: "NVIDIA turn", worldTensionDelta: 0)
-    }
-
-    override func generateTurn(
-        for state: NativeCampaignState,
-        months: Int,
-        progress _: @escaping @MainActor (NativeTurnProgress) -> Void
-    ) async throws -> NativeGeneratedTurn {
-        try await generateTurn(for: state, months: months)
-    }
-
-    override func generateSuggestedActions(for _: NativeCampaignState) async throws -> [NativeSuggestedAction] {
-        calledSurfaces.append("suggestions")
-        try failIfNeeded()
-        return []
-    }
-
-    override func generateAdvisorBrief(for _: NativeCampaignState, question _: String) async throws -> String {
-        calledSurfaces.append("advisor")
-        try failIfNeeded()
-        return "NVIDIA advisor"
-    }
-
-    override func generateDiplomaticReply(
-        for _: NativeCampaignState,
-        thread _: NativeDiplomaticThread,
-        message _: String
-    ) async throws -> String {
-        calledSurfaces.append("diplomacy")
-        try failIfNeeded()
-        return "NVIDIA diplomacy"
-    }
-}
-
-@MainActor
-private final class CapturingNVIDIAMatrixService: NativeNVIDIAService {
-    var capturedRequests: [CapturedProviderRequest] = []
-    var response = ""
-
-    override var apiKey: String {
-        "test-nvidia-key"
-    }
-
-    override func executeProviderRequest(
-        prompt: String,
-        maxTokens: Int,
-        temperature _: Double,
-        responseFormat: String? = nil,
-        thinkingEnabled: Bool = true,
-        onStreamProgress _: (@MainActor (String) -> Void)? = nil,
-        onReasoningProgress: (@MainActor (NativeReasoningStreamUpdate) -> Void)? = nil,
-        requestTimeout _: TimeInterval = 90,
-        retryLimit _: Int = 2
-    ) async throws -> String {
-        capturedRequests.append(CapturedProviderRequest(
-            hasReasoningProgress: onReasoningProgress != nil,
-            prompt: prompt,
-            maxTokens: maxTokens,
-            responseFormat: responseFormat,
-            thinkingEnabled: thinkingEnabled
-        ))
-        return response
-    }
-}
-
-@MainActor
-private class CapturingOpenRouterGameService: NativeOpenRouterService {
-    var capturedRequests: [CapturedProviderRequest] = []
-    var suggestionResponse: String?
-    private var eventIndex = 0
-
-    override var apiKey: String {
-        "test-openrouter-key"
-    }
-
-    override func executeProviderRequest(
-        prompt: String,
-        maxTokens: Int,
-        temperature _: Double,
-        responseFormat: String? = nil,
-        thinkingEnabled: Bool = true,
-        onStreamProgress _: (@MainActor (String) -> Void)? = nil,
-        onReasoningProgress: (@MainActor (NativeReasoningStreamUpdate) -> Void)? = nil,
-        requestTimeout _: TimeInterval = 90,
-        retryLimit _: Int = 2
-    ) async throws -> String {
-        capturedRequests.append(CapturedProviderRequest(
-            hasReasoningProgress: onReasoningProgress != nil,
-            prompt: prompt,
-            maxTokens: maxTokens,
-            responseFormat: responseFormat,
-            thinkingEnabled: thinkingEnabled
-        ))
-        if thinkingEnabled, let onReasoningProgress {
-            onReasoningProgress(NativeReasoningStreamUpdate(
-                modelIdentifier: "test/reasoning-free",
-                status: .live,
-                text: "Reviewing campaign state and legal consequences."
-            ))
-        }
-        if prompt.contains("Return exactly this JSON") {
-            return "{\"ok\":true}"
-        }
-        if responseFormat == nil {
-            if prompt.contains("diplomacy chat inside SwiftHistoria") {
-                return "OpenRouter diplomacy reply keeps the logistics channel narrow and tied to the current corridor pressure."
-            }
-            return "OpenRouter advisor response reads the ledger, objectives, and current order load before recommending one bounded next move."
-        }
-        if prompt.contains("\"suggestions\"") {
-            return suggestionResponse ?? suggestionBatchJSON
-        }
-        if prompt.contains("Resolve one SwiftHistoria turn in a single OpenRouter Free response") {
-            return unifiedTurnJSON
-        }
-        if prompt.contains("\"stabilityDelta\""), prompt.contains("\"globalFrictionDelta\"") {
-            return """
-            {
-              "summary": "OpenRouter Free synthesizes the validated lanes into a compact game-world turn.",
-              "stabilityDelta": 1,
-              "globalFrictionDelta": -1
-            }
-            """
-        }
-
-        eventIndex += 1
-        return eventJSON(index: eventIndex)
-    }
-
-    private var unifiedTurnJSON: String {
-        let linkedActionIDJSON = makeState().plannedActions.first.map { "\"\($0)\"" } ?? "null"
-        return """
-        {
-          "summary": "OpenRouter Free resolves the period by balancing logistics reform, public security, and market confidence in one validated turn.",
-          "stabilityDelta": 1,
-          "worldTensionDelta": -1,
-          "events": [
-            {
-              "title": "Regional Market Confidence Review",
-              "description": "Regional planning ministries review corridor bottlenecks and publish measurable logistics milestones before the next monthly cabinet cycle.",
-              "kind": "world",
-              "importance": "major",
-              "notable": true,
-              "playerRelated": false,
-              "linkedActionID": null,
-              "effectTarget": "GLOBAL",
-              "effectTrack": "market-confidence",
-              "effectMagnitude": 1,
-              "effectSummary": "The review improves market confidence while keeping world tension contained.",
-              "hexLeverCode": null,
-              "sovereigntyChange": null
-            },
-            {
-              "title": "OpenRouter Order Implementation Review",
-              "description": "Domestic agencies convert the queued order into bounded implementation milestones tied to fiscal space and service delivery capacity.",
-              "kind": "domestic",
-              "importance": "major",
-              "notable": true,
-              "playerRelated": true,
-              "linkedActionID": \(linkedActionIDJSON),
-              "effectTarget": "BRA",
-              "effectTrack": "economic-resilience",
-              "effectMagnitude": 1,
-              "effectSummary": "The order strengthens economic resilience through measured administrative execution.",
-              "hexLeverCode": null,
-              "sovereigntyChange": null
-            },
-            {
-              "title": "Security Capacity Audit",
-              "description": "Civilian security planners audit high-pressure municipalities and report staffing needs without expanding the campaign beyond current capacity.",
-              "kind": "action",
-              "importance": "severe",
-              "notable": true,
-              "playerRelated": true,
-              "linkedActionID": null,
-              "effectTarget": "BRA",
-              "effectTrack": "internal-stability",
-              "effectMagnitude": 1,
-              "effectSummary": "The audit improves internal stability by identifying pressure points before unrest grows.",
-              "hexLeverCode": null,
-              "sovereigntyChange": null
-            },
-            {
-              "title": "Trade Desk Coordination",
-              "description": "The treasury and foreign ministry align trade desk priorities with export bottlenecks and near-term diplomatic channels.",
-              "kind": "economy",
-              "importance": "minor",
-              "notable": true,
-              "playerRelated": true,
-              "linkedActionID": null,
-              "effectTarget": "BRA",
-              "effectTrack": "diplomatic-leverage",
-              "effectMagnitude": 1,
-              "effectSummary": "The coordination improves diplomatic leverage while protecting the current trade balance objective.",
-              "hexLeverCode": null,
-              "sovereigntyChange": null
-            }
-          ]
-        }
-        """
-    }
-
-    private var suggestionBatchJSON: String {
-        let cells = (0 ..< 5).flatMap { row in
-            (0 ..< 5).map { column in
-                """
-                {"matrixRow":\(row),"matrixColumn":\(column),"title":"Fund Matrix Program \(row)-\(column)","detail":"Create a bounded regional service program through existing institutions during the next campaign period.","rationale":"This proposal fits stored objectives, current authority, fiscal limits, and administrative capacity.","urgency":"soon","primaryMechanic":"internal-stability","secondaryMechanic":"market-confidence","actionKind":"policy","administrativeCost":10,"targetCountryCode":null,"targetRegionID":null,"sovereigntyChange":null}
-                """
-            }
-        }
-        return "{\"suggestions\":[\(cells.joined(separator: ","))]}"
-    }
-
-    private func eventJSON(index: Int) -> String {
-        """
-        {
-          "title": "OpenRouter Lane \(index) Review",
-          "description": "Regional agencies review logistics corridors and service capacity using the current campaign ledger, objectives, and diplomatic pressure before publishing measurable planning milestones.",
-          "kind": "economy",
-          "importance": "major",
-          "notable": true,
-          "effectTarget": "BRA",
-          "effectTrack": "market-confidence",
-          "effectMagnitude": 1,
-          "effectSummary": "OpenRouter Free links the generated lane to stored market-confidence and service-capacity mechanics.",
-          "hexLeverCode": null,
-          "sovereigntyChange": null
-        }
-        """
-    }
 
     func testPoliticalLedgerTolerantDecoding() throws {
         let jsonStr = """
@@ -4455,6 +4188,13 @@ private class CapturingOpenRouterGameService: NativeOpenRouterService {
 
     func testRefinedGameMechanicsAndAIInterference() {
         var state = makeState()
+        state.stability = 100
+        state.budgetServicesSlider = 0.30
+        var zeroRebelLedger = state.economicLedger
+        zeroRebelLedger.rebelControlPercent = 0
+        state.economicLedger = zeroRebelLedger
+        state.economicLedgers[state.country.code] = zeroRebelLedger
+        state.aiCountryStates = [:]
 
         // 1. Verify Administrative Capacity drain from active conflicts and hostile AI agendas
         state.regionConflicts["ARG"] = NativeRegionConflictState(
@@ -5376,6 +5116,386 @@ private class CapturingOpenRouterGameService: NativeOpenRouterService {
         store.state = campaignState
         store.resolvePendingEventDecision(option: option)
         XCTAssertNil(store.state?.timeline.first?.hexLeverCode, "Decision resolution event must not overload hexLeverCode with bracketed effect strings")
+    }
+
+    func testOpenRouterUnifiedTurnPromptIncludesSelectedLanguage() {
+        let defaults = makeDefaults()
+        let service = NativeOpenRouterService(defaults: defaults)
+        var state = makeState()
+        state.language = .portuguese
+
+        let prompt = service.unifiedTurnPrompt(for: state, months: 3, repairInstruction: nil)
+
+        XCTAssertTrue(prompt.contains(NativeGameLanguage.portuguese.rawValue))
+        XCTAssertTrue(prompt.contains(NativeGameLanguage.portuguese.promptInstruction))
+    }
+
+    func testBatchTurnPromptUsesCloudCharacterLimit() {
+        let state = makeState()
+        let actions = (0 ..< 15).map { index in
+            NativePlannedAction(
+                administrativeCost: 10,
+                createdAt: state.gameDate,
+                decisionKind: "policy",
+                detail: "Corridor package \(index): " + String(repeating: "logistics ", count: 70),
+                id: "batch-limit-\(index)",
+                status: .planned,
+                title: "Corridor Expansion \(index)"
+            )
+        }
+
+        let prompt = NativePromptHarness.makeBatchTurnPrompt(
+            for: state,
+            months: 3,
+            plannedActions: actions,
+            repairInstruction: nil
+        )
+
+        XCTAssertGreaterThan(prompt.count, NativePromptHarness.foundationCharacterLimit)
+        XCTAssertLessThanOrEqual(prompt.count, NativePromptHarness.cloudCharacterLimit)
+    }
+
+    func testCatalogDetailsHaveNoTruncatedSentencesOrBrokenGrammar() {
+        let danglingWords: Set<String> = [
+            "of", "for", "with", "in", "to", "the", "on", "and", "by", "a", "an", "from", "at", "via"
+        ]
+        let brokenFragments = [
+            " to the .", " for the .", " of the .", " in the .",
+            "s's", " on so ", " in so ", " to so ", " for so "
+        ]
+        let allEvents = NativeAlternativeHistoryCatalog.events + NativeCountryEventsCatalog.allEvents
+        XCTAssertEqual(allEvents.count, 1700)
+
+        for event in allEvents {
+            for fragment in brokenFragments {
+                XCTAssertFalse(event.title.contains(fragment), "Event \(event.id) title contains broken fragment")
+                XCTAssertFalse(event.description.contains(fragment), "Event \(event.id) description contains broken fragment")
+            }
+            for option in event.decisionOptions ?? [] {
+                let lastWord = option.label
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .split(separator: " ")
+                    .last
+                    .map { String($0).lowercased() } ?? ""
+                XCTAssertFalse(
+                    danglingWords.contains(lastWord),
+                    "Option \(option.id) ends with dangling word \(lastWord): \(option.label)"
+                )
+                for fragment in brokenFragments {
+                    XCTAssertFalse(option.label.contains(fragment), "Option \(option.id) label contains broken fragment")
+                    XCTAssertFalse(option.detail.contains(fragment), "Option \(option.id) detail contains broken fragment")
+                }
+            }
+        }
+    }
+
+    func testPersistenceSkipsOversizedUserDefaultsBlobs() throws {
+        let defaults = makeDefaults()
+        let persistenceDirectory = try makePersistenceDirectory()
+        let store = try NativeCampaignStore(
+            defaults: defaults,
+            aiService: FakeNativeAIService(),
+            persistenceDirectory: persistenceDirectory
+        )
+
+        let staleData = Data("stale".utf8)
+        defaults.set(staleData, forKey: NativeCampaignStore.campaignStateBackupKey)
+        defaults.set(staleData, forKey: NativeCampaignStore.campaignStateEnvelopeKey)
+        defaults.set(staleData, forKey: NativeCampaignStore.campaignStateKey)
+
+        var largeState = makeState()
+        largeState.round = 42
+        largeState.timeline = (0 ..< 1000).map { index in
+            makeEvent(id: "oversized-event-\(index)", playerRelated: index.isMultiple(of: 2))
+        }
+        store.state = largeState
+        store.flushPendingPersistence()
+
+        let envelopeURL = NativeCampaignStore.persistenceURL(
+            fileName: NativeCampaignStore.campaignStateEnvelopeFileName,
+            directory: persistenceDirectory
+        )
+        let savedData = try Data(contentsOf: envelopeURL)
+        XCTAssertGreaterThan(savedData.count, NativeCampaignStore.maximumUserDefaultsCampaignBlobBytes)
+
+        XCTAssertNil(defaults.data(forKey: NativeCampaignStore.campaignStateEnvelopeKey))
+        XCTAssertNil(defaults.data(forKey: NativeCampaignStore.campaignStateBackupKey))
+        XCTAssertNil(defaults.data(forKey: NativeCampaignStore.campaignStateKey))
+
+        let loaded = NativeCampaignStore.loadCampaignState(
+            from: defaults,
+            decoder: JSONDecoder(),
+            persistenceDirectory: persistenceDirectory
+        )
+        XCTAssertEqual(loaded.state?.round, 42)
+        XCTAssertEqual(loaded.state?.timeline.count, 1000)
+    }
+}
+
+@MainActor
+private struct CapturedProviderRequest {
+    var hasReasoningProgress: Bool
+    var prompt: String
+    var maxTokens: Int
+    var responseFormat: String?
+    var thinkingEnabled: Bool
+}
+
+@MainActor
+private final class StubNVIDIAGameService: NativeNVIDIAService {
+    private let shouldFail: Bool
+    var calledSurfaces: [String] = []
+
+    init(defaults: UserDefaults, shouldFail: Bool = false) {
+        self.shouldFail = shouldFail
+        super.init(defaults: defaults)
+    }
+
+    private func failIfNeeded() throws {
+        if shouldFail {
+            throw NativeFoundationModelError.generationFailed("NVIDIA fixture failure")
+        }
+    }
+
+    override func checkReadiness() async -> NativeAIReadiness {
+        calledSurfaces.append("readiness")
+        return shouldFail
+            ? .unavailable("NVIDIA fixture failure")
+            : .available(tokenBudget: "NVIDIA fixture ready; no app-level token cap")
+    }
+
+    override func generateTurn(for _: NativeCampaignState, months _: Int) async throws -> NativeGeneratedTurn {
+        calledSurfaces.append("turn")
+        try failIfNeeded()
+        return NativeGeneratedTurn(events: [], stabilityDelta: 0, summary: "NVIDIA turn", worldTensionDelta: 0)
+    }
+
+    override func generateTurn(
+        for state: NativeCampaignState,
+        months: Int,
+        progress _: @escaping @MainActor (NativeTurnProgress) -> Void
+    ) async throws -> NativeGeneratedTurn {
+        try await generateTurn(for: state, months: months)
+    }
+
+    override func generateSuggestedActions(for _: NativeCampaignState) async throws -> [NativeSuggestedAction] {
+        calledSurfaces.append("suggestions")
+        try failIfNeeded()
+        return []
+    }
+
+    override func generateAdvisorBrief(for _: NativeCampaignState, question _: String) async throws -> String {
+        calledSurfaces.append("advisor")
+        try failIfNeeded()
+        return "NVIDIA advisor"
+    }
+
+    override func generateDiplomaticReply(
+        for _: NativeCampaignState,
+        thread _: NativeDiplomaticThread,
+        message _: String
+    ) async throws -> String {
+        calledSurfaces.append("diplomacy")
+        try failIfNeeded()
+        return "NVIDIA diplomacy"
+    }
+}
+
+@MainActor
+private final class CapturingNVIDIAMatrixService: NativeNVIDIAService {
+    var capturedRequests: [CapturedProviderRequest] = []
+    var response = ""
+
+    override var apiKey: String {
+        "test-nvidia-key"
+    }
+
+    override func executeProviderRequest(
+        prompt: String,
+        maxTokens: Int,
+        temperature _: Double,
+        responseFormat: String? = nil,
+        thinkingEnabled: Bool = true,
+        onStreamProgress _: (@MainActor (String) -> Void)? = nil,
+        onReasoningProgress: (@MainActor (NativeReasoningStreamUpdate) -> Void)? = nil,
+        requestTimeout _: TimeInterval = 90,
+        retryLimit _: Int = 2
+    ) async throws -> String {
+        capturedRequests.append(CapturedProviderRequest(
+            hasReasoningProgress: onReasoningProgress != nil,
+            prompt: prompt,
+            maxTokens: maxTokens,
+            responseFormat: responseFormat,
+            thinkingEnabled: thinkingEnabled
+        ))
+        return response
+    }
+}
+
+@MainActor
+private class CapturingOpenRouterGameService: NativeOpenRouterService {
+    var capturedRequests: [CapturedProviderRequest] = []
+    var suggestionResponse: String?
+    private var eventIndex = 0
+
+    override var apiKey: String {
+        "test-openrouter-key"
+    }
+
+    override func executeProviderRequest(
+        prompt: String,
+        maxTokens: Int,
+        temperature _: Double,
+        responseFormat: String? = nil,
+        thinkingEnabled: Bool = true,
+        onStreamProgress _: (@MainActor (String) -> Void)? = nil,
+        onReasoningProgress: (@MainActor (NativeReasoningStreamUpdate) -> Void)? = nil,
+        requestTimeout _: TimeInterval = 90,
+        retryLimit _: Int = 2
+    ) async throws -> String {
+        capturedRequests.append(CapturedProviderRequest(
+            hasReasoningProgress: onReasoningProgress != nil,
+            prompt: prompt,
+            maxTokens: maxTokens,
+            responseFormat: responseFormat,
+            thinkingEnabled: thinkingEnabled
+        ))
+        if thinkingEnabled, let onReasoningProgress {
+            onReasoningProgress(NativeReasoningStreamUpdate(
+                modelIdentifier: "test/reasoning-free",
+                status: .live,
+                text: "Reviewing campaign state and legal consequences."
+            ))
+        }
+        if prompt.contains("Return exactly this JSON") {
+            return "{\"ok\":true}"
+        }
+        if responseFormat == nil {
+            if prompt.contains("diplomacy chat inside SwiftHistoria") {
+                return "OpenRouter diplomacy reply keeps the logistics channel narrow and tied to the current corridor pressure."
+            }
+            return "OpenRouter advisor response reads the ledger, objectives, and current order load before recommending one bounded next move."
+        }
+        if prompt.contains("\"suggestions\"") {
+            return suggestionResponse ?? suggestionBatchJSON
+        }
+        if prompt.contains("Resolve one SwiftHistoria turn in a single OpenRouter Free response") {
+            return unifiedTurnJSON
+        }
+        if prompt.contains("\"stabilityDelta\""), prompt.contains("\"globalFrictionDelta\"") {
+            return """
+            {
+              "summary": "OpenRouter Free synthesizes the validated lanes into a compact game-world turn.",
+              "stabilityDelta": 1,
+              "globalFrictionDelta": -1
+            }
+            """
+        }
+
+        eventIndex += 1
+        return eventJSON(index: eventIndex)
+    }
+
+    private var unifiedTurnJSON: String {
+        let linkedActionIDJSON = makeState().plannedActions.first.map { "\"\($0)\"" } ?? "null"
+        return """
+        {
+          "summary": "OpenRouter Free resolves the period by balancing logistics reform, public security, and market confidence in one validated turn.",
+          "stabilityDelta": 1,
+          "worldTensionDelta": -1,
+          "events": [
+            {
+              "title": "Regional Market Confidence Review",
+              "description": "Regional planning ministries review corridor bottlenecks and publish measurable logistics milestones before the next monthly cabinet cycle.",
+              "kind": "world",
+              "importance": "major",
+              "notable": true,
+              "playerRelated": false,
+              "linkedActionID": null,
+              "effectTarget": "GLOBAL",
+              "effectTrack": "market-confidence",
+              "effectMagnitude": 1,
+              "effectSummary": "The review improves market confidence while keeping world tension contained.",
+              "hexLeverCode": null,
+              "sovereigntyChange": null
+            },
+            {
+              "title": "OpenRouter Order Implementation Review",
+              "description": "Domestic agencies convert the queued order into bounded implementation milestones tied to fiscal space and service delivery capacity.",
+              "kind": "domestic",
+              "importance": "major",
+              "notable": true,
+              "playerRelated": true,
+              "linkedActionID": \(linkedActionIDJSON),
+              "effectTarget": "BRA",
+              "effectTrack": "economic-resilience",
+              "effectMagnitude": 1,
+              "effectSummary": "The order strengthens economic resilience through measured administrative execution.",
+              "hexLeverCode": null,
+              "sovereigntyChange": null
+            },
+            {
+              "title": "Security Capacity Audit",
+              "description": "Civilian security planners audit high-pressure municipalities and report staffing needs without expanding the campaign beyond current capacity.",
+              "kind": "action",
+              "importance": "severe",
+              "notable": true,
+              "playerRelated": true,
+              "linkedActionID": null,
+              "effectTarget": "BRA",
+              "effectTrack": "internal-stability",
+              "effectMagnitude": 1,
+              "effectSummary": "The audit improves internal stability by identifying pressure points before unrest grows.",
+              "hexLeverCode": null,
+              "sovereigntyChange": null
+            },
+            {
+              "title": "Trade Desk Coordination",
+              "description": "The treasury and foreign ministry align trade desk priorities with export bottlenecks and near-term diplomatic channels.",
+              "kind": "economy",
+              "importance": "minor",
+              "notable": true,
+              "playerRelated": true,
+              "linkedActionID": null,
+              "effectTarget": "BRA",
+              "effectTrack": "diplomatic-leverage",
+              "effectMagnitude": 1,
+              "effectSummary": "The coordination improves diplomatic leverage while protecting the current trade balance objective.",
+              "hexLeverCode": null,
+              "sovereigntyChange": null
+            }
+          ]
+        }
+        """
+    }
+
+    private var suggestionBatchJSON: String {
+        let cells = (0 ..< 5).flatMap { row in
+            (0 ..< 5).map { column in
+                """
+                {"matrixRow":\(row),"matrixColumn":\(column),"title":"Fund Matrix Program \(row)-\(column)","detail":"Create a bounded regional service program through existing institutions during the next campaign period.","rationale":"This proposal fits stored objectives, current authority, fiscal limits, and administrative capacity.","urgency":"soon","primaryMechanic":"internal-stability","secondaryMechanic":"market-confidence","actionKind":"policy","administrativeCost":10,"targetCountryCode":null,"targetRegionID":null,"sovereigntyChange":null}
+                """
+            }
+        }
+        return "{\"suggestions\":[\(cells.joined(separator: ","))]}"
+    }
+
+    private func eventJSON(index: Int) -> String {
+        """
+        {
+          "title": "OpenRouter Lane \(index) Review",
+          "description": "Regional agencies review logistics corridors and service capacity using the current campaign ledger, objectives, and diplomatic pressure before publishing measurable planning milestones.",
+          "kind": "economy",
+          "importance": "major",
+          "notable": true,
+          "effectTarget": "BRA",
+          "effectTrack": "market-confidence",
+          "effectMagnitude": 1,
+          "effectSummary": "OpenRouter Free links the generated lane to stored market-confidence and service-capacity mechanics.",
+          "hexLeverCode": null,
+          "sovereigntyChange": null
+        }
+        """
     }
 }
 

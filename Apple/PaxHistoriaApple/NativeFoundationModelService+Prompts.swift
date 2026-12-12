@@ -559,36 +559,39 @@ extension NativePromptHarness {
             .map { "- \(safeProposalBrief(for: $0))" }
             .joined(separator: "\n")
 
-        return clampedFoundationPrompt("""
-        You are the native SwiftHistoria strategic advisor for an alternate-history turn-based strategy game anchored to the campaign state.
-        \(languageInstruction(for: state))
-        \(mechanicsReminder())
-        Lead with the bottom line, then one or two concrete observations.
-        Be direct, not sycophantic. If the game state lacks data, say so plainly.
-        Use only board-game civic strategy: diplomacy, budgets, logistics, services, energy, trade, education, infrastructure, public security, insurgency pressure, map conflict, and resilience.
-        Do not provide real-world operational instructions or unsafe tactical guidance.
-        Treat the encoded campaign state as canon; never present post-start-date facts as if they already happened.
-        Label forecasts as forecasts. Do not claim that a proposal is queued, funded, enacted, or successful unless the stored state says so.
-        When recommending an order, check remaining administrative capacity, the three-order queue limit, its mechanic tracks, current objectives, and obvious ledger/map/diplomacy constraints.
+        return clampedFoundationPrompt(
+            """
+            You are the native SwiftHistoria strategic advisor for an alternate-history turn-based strategy game anchored to the campaign state.
+            \(languageInstruction(for: state))
+            \(mechanicsReminder())
+            Lead with the bottom line, then one or two concrete observations.
+            Be direct, not sycophantic. If the game state lacks data, say so plainly.
+            Use only board-game civic strategy: diplomacy, budgets, logistics, services, energy, trade, education, infrastructure, public security, insurgency pressure, map conflict, and resilience.
+            Do not provide real-world operational instructions or unsafe tactical guidance.
+            Treat the encoded campaign state as canon; never present post-start-date facts as if they already happened.
+            Label forecasts as forecasts. Do not claim that a proposal is queued, funded, enacted, or successful unless the stored state says so.
+            When recommending an order, check remaining administrative capacity, the three-order queue limit, its mechanic tracks, current objectives, and obvious ledger/map/diplomacy constraints.
 
-        Selected polity: \(state.country.name) (\(state.country.code))
-        Scenario: \(state.scenarioName)
-        Scenario premise: \(state.scenarioDescription)
-        Date: \(state.gameDate)
-        Stability: \(state.stability)/100
-        Global friction: \(state.worldTension)/100
-        Pending proposals:
-        \(pendingActions.isEmpty ? "No pending proposals." : pendingActions)
+            Selected polity: \(state.country.name) (\(state.country.code))
+            Scenario: \(state.scenarioName)
+            Scenario premise: \(state.scenarioDescription)
+            Date: \(state.gameDate)
+            Stability: \(state.stability)/100
+            Global friction: \(state.worldTension)/100
+            Pending proposals:
+            \(pendingActions.isEmpty ? "No pending proposals." : pendingActions)
 
-        Recent context:
-        \(recentContext(for: state))
+            Recent context:
+            \(recentContext(for: state))
 
-        Advisor transcript:
-        \(advisorHistory.isEmpty ? "No previous advisor messages." : advisorHistory)
+            Advisor transcript:
+            \(advisorHistory.isEmpty ? "No previous advisor messages." : advisorHistory)
 
-        Leader question:
-        \(question)
-        """)
+            Leader question:
+            \(question)
+            """,
+            characterLimit: cloudCharacterLimit
+        )
     }
 
     static func makeDiplomacyPrompt(for state: NativeCampaignState, thread: NativeDiplomaticThread, message: String) -> String {
@@ -602,90 +605,43 @@ extension NativePromptHarness {
         let counterpartDoctrine = state.aiCountryStates[counterpartCode]?.doctrine.rawValue ?? "isolationist"
         let counterpartAgenda = state.aiCountryStates[counterpartCode]?.multiTurnAgenda ?? "maintain status quo"
 
-        return clampedFoundationPrompt("""
-        Simulate a diplomacy chat inside SwiftHistoria, an alternate-history turn-based strategy game anchored to the campaign state.
-        \(languageInstruction(for: state))
-        \(mechanicsReminder())
-        Speak as \(thread.participant.name), replying to \(state.country.name).
-        Stay in character, concise, and practical. Respond to the exact latest message.
-        Make proposals feel consequential, but use only abstract civic, economic, diplomatic, logistics, service, market, public-security, map-conflict, and resilience terms.
-        Do not provide real-world operational, unsafe tactical, monitoring, pressure, or evasion instructions.
-        Never mention that you are an AI, a model, or a safety system.
-        Treat the encoded campaign state as canon; never present post-start-date facts as if they already happened.
-        A chat reply is negotiation prose, not a state mutation. Never claim a treaty, transfer, alliance, ceasefire, or payment is finalized unless it already exists in stored campaign state.
-        Make acceptance, refusal, or a counteroffer consistent with the relationship score, counterpart doctrine, active agenda, and current economic/security constraints. State concrete conditions without inventing hidden resources.
+        return clampedFoundationPrompt(
+            """
+            Simulate a diplomacy chat inside SwiftHistoria, an alternate-history turn-based strategy game anchored to the campaign state.
+            \(languageInstruction(for: state))
+            \(mechanicsReminder())
+            Speak as \(thread.participant.name), replying to \(state.country.name).
+            Stay in character, concise, and practical. Respond to the exact latest message.
+            Make proposals feel consequential, but use only abstract civic, economic, diplomatic, logistics, service, market, public-security, map-conflict, and resilience terms.
+            Do not provide real-world operational, unsafe tactical, monitoring, pressure, or evasion instructions.
+            Never mention that you are an AI, a model, or a safety system.
+            Treat the encoded campaign state as canon; never present post-start-date facts as if they already happened.
+            A chat reply is negotiation prose, not a state mutation. Never claim a treaty, transfer, alliance, ceasefire, or payment is finalized unless it already exists in stored campaign state.
+            Make acceptance, refusal, or a counteroffer consistent with the relationship score, counterpart doctrine, active agenda, and current economic/security constraints. State concrete conditions without inventing hidden resources.
 
-        Current game state:
-        Selected polity: \(state.country.name) (\(state.country.code))
-        Counterparty: \(thread.participant.name) (\(thread.participant.code))
-        Counterparty Doctrine: \(counterpartDoctrine)
-        Counterparty Active Agenda: \(counterpartAgenda)
-        Current Relationship Score with \(state.country.name): \(relationshipScore) (-100 to 100 range; negative is hostile, positive is collaborative/allied)
-        Scenario: \(state.scenarioName)
-        Scenario premise: \(state.scenarioDescription)
-        Date: \(state.gameDate)
-        Stability: \(state.stability)/100
-        Global friction: \(state.worldTension)/100
+            Current game state:
+            Selected polity: \(state.country.name) (\(state.country.code))
+            Counterparty: \(thread.participant.name) (\(thread.participant.code))
+            Counterparty Doctrine: \(counterpartDoctrine)
+            Counterparty Active Agenda: \(counterpartAgenda)
+            Current Relationship Score with \(state.country.name): \(relationshipScore) (-100 to 100 range; negative is hostile, positive is collaborative/allied)
+            Scenario: \(state.scenarioName)
+            Scenario premise: \(state.scenarioDescription)
+            Date: \(state.gameDate)
+            Stability: \(state.stability)/100
+            Global friction: \(state.worldTension)/100
 
-        Recent campaign context:
-        \(recentContext(for: state))
+            Recent campaign context:
+            \(recentContext(for: state))
 
-        Existing diplomatic transcript:
-        \(transcript.isEmpty ? "No previous messages." : transcript)
+            Existing diplomatic transcript:
+            \(transcript.isEmpty ? "No previous messages." : transcript)
 
-        Latest message from \(state.country.name):
-        \(message)
-        """)
-    }
-
-    static func makeRivalMultiAgentPrompt(for state: NativeCampaignState) -> String {
-        let strategicCodes = state.aiCountryStates.keys
-            .filter { $0 != "GLOBAL" && $0 != state.country.code }
-            .sorted()
-            .prefix(5)
-
-        let aiSummaries = strategicCodes.compactMap { code -> String? in
-            guard let ai = state.aiCountryStates[code] else { return nil }
-            let relations = ai.relationshipScores.map { "\($0.key):\($0.value)" }.joined(separator: ", ")
-            return "- \(code): Doctrine \(ai.doctrine.rawValue), Budget \(ai.budgetPriority.rawValue), Agenda \"\(ai.multiTurnAgenda)\", Relations: [\(relations)]"
-        }.joined(separator: "\n")
-
-        return clampedFoundationPrompt("""
-        Simulate autonomous rival AI nation actions and inter-nation diplomatic dispatches in SwiftHistoria.
-        \(languageInstruction(for: state))
-        \(hexLeverCodeInstruction())
-
-        You are the multi-agent strategic coordinator for rival powers. Produce a JSON array of objects representing actions and diplomatic dispatches for rival nations.
-
-        Available rival powers:
-        \(aiSummaries.isEmpty ? "- No active rival powers." : aiSummaries)
-
-        Player polity: \(state.country.name) (\(state.country.code))
-        Date: \(state.gameDate)
-        Scenario: \(state.scenarioName)
-        Global Tension: \(state.worldTension)/100
-
-        Output JSON format:
-        [
-          {
-            "actorCode": "USA",
-            "targetCode": "CHN",
-            "intent": "trade",
-            "narrativeSummary": "USA proposed a bilateral trade corridor to mitigate maritime supply disruptions.",
-            "hexLeverCode": "0x22FDF3",
-            "dispatches": [
-              {
-                "senderCode": "USA",
-                "recipientCode": "CHN",
-                "message": "We propose a limited maritime trade corridor to stabilize price inflation.",
-                "tone": "diplomatic"
-              }
-            ]
-          }
-        ]
-
-        Provide only valid JSON array matching the structure above. Include 1 to 3 relevant rival agent actions.
-        """)
+            Latest message from \(state.country.name):
+            \(message)
+            """,
+            characterLimit: cloudCharacterLimit
+        )
     }
 
     private static func safeProposalBrief(for action: NativePlannedAction) -> String {
@@ -751,28 +707,31 @@ extension NativePromptHarness {
             "- id=\(action.id): \(action.title) - \(action.detail)"
         }.joined(separator: "\n")
 
-        return clampedFoundationPrompt("""
-        You are producing ONE complete SwiftHistoria turn as a single JSON envelope with exactly six sections.
-        \(languageInstruction(for: state))
-        \(mechanicsReminder())
-        The period starts on \(state.gameDate) and ends on \(targetDate).
+        return clampedFoundationPrompt(
+            """
+            You are producing ONE complete SwiftHistoria turn as a single JSON envelope with exactly six sections.
+            \(languageInstruction(for: state))
+            \(mechanicsReminder())
+            The period starts on \(state.gameDate) and ends on \(targetDate).
 
-        SECTION RULES
-        1. "independent": one external planning development unrelated to the selected region except through broad economic, logistics, climate, energy, education, or market conditions.
-        2. "economic": one selected-region economic assessment event (budget balance, fiscal space, debt, inflation, growth, trade, unemployment).
-        3. "domestic": one domestic response event for the selected region.
-        4. "globalAI": one action event initiated by an autonomous non-player country advancing its doctrine or agenda:
-        \(aiDetails)
-        5. "actions": exactly one event per planned action below, each tagged with its action_id. Planned actions:
-        \(actionList.isEmpty ? "(none - return an empty array)" : actionList)
-        6. "summary": an objective 2-3 sentence overview of the whole turn, stabilityDelta from -10 to 10, globalFrictionDelta from -10 to 10.
+            SECTION RULES
+            1. "independent": one external planning development unrelated to the selected region except through broad economic, logistics, climate, energy, education, or market conditions.
+            2. "economic": one selected-region economic assessment event (budget balance, fiscal space, debt, inflation, growth, trade, unemployment).
+            3. "domestic": one domestic response event for the selected region.
+            4. "globalAI": one action event initiated by an autonomous non-player country advancing its doctrine or agenda:
+            \(aiDetails)
+            5. "actions": exactly one event per planned action below, each tagged with its action_id. Planned actions:
+            \(actionList.isEmpty ? "(none - return an empty array)" : actionList)
+            6. "summary": an objective 2-3 sentence overview of the whole turn, stabilityDelta from -10 to 10, globalFrictionDelta from -10 to 10.
 
-        Every event object MUST follow the event schema: title, description, kind (economy, domestic, or world), importance (minor, major, critical), notable, effectTarget (country code or GLOBAL), effectTrack (one exact code), effectMagnitude (-3 to 3), effectSummary. Use "hexLeverCode" only when a map or ledger nudge is narratively justified.
+            Every event object MUST follow the event schema: title, description, kind (economy, domestic, or world), importance (minor, major, critical), notable, effectTarget (country code or GLOBAL), effectTrack (one exact code), effectMagnitude (-3 to 3), effectSummary. Use "hexLeverCode" only when a map or ledger nudge is narratively justified.
 
-        \(hexLeverCodeInstruction())
-        \(repairLine(repairInstruction))
+            \(hexLeverCodeInstruction())
+            \(repairLine(repairInstruction))
 
-        \(recentContext(for: state))
-        """)
+            \(recentContext(for: state))
+            """,
+            characterLimit: cloudCharacterLimit
+        )
     }
 }

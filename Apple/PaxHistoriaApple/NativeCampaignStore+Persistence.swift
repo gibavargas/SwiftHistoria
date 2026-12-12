@@ -203,9 +203,9 @@ extension NativeCampaignStore {
                 fileName: Self.slotFileName(Self.campaignStateLegacyFileName, slot: activeSlot),
                 directory: persistenceDirectory
             )
-            Self.storeDefaultsFallback(backupData, forKey: Self.slotKey(Self.campaignStateBackupKey, slot: activeSlot), defaults: defaults)
+            defaults.removeObject(forKey: Self.slotKey(Self.campaignStateBackupKey, slot: activeSlot))
             Self.storeDefaultsFallback(envelopeData, forKey: Self.slotKey(Self.campaignStateEnvelopeKey, slot: activeSlot), defaults: defaults)
-            Self.storeDefaultsFallback(legacyData, forKey: Self.slotKey(Self.campaignStateKey, slot: activeSlot), defaults: defaults)
+            defaults.removeObject(forKey: Self.slotKey(Self.campaignStateKey, slot: activeSlot))
             Self.writeTursoPersistenceData(
                 envelopeData: envelopeData,
                 backupData: backupData,

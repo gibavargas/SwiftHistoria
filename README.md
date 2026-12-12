@@ -47,7 +47,7 @@
 - **AI-generated events:** dynamic events shaped by your decisions and the state of the world, presented as intelligence-briefing headlines
 - **Diplomacy:** negotiate with AI-controlled nations through natural language chat
 - **AI advisor:** consult your advisor for strategic guidance, economic analysis, and situation summaries
-- **Six scenarios:** *Default*, *Fragmented Markets*, *Resilience Decade*, *Soviet Triumph*, *Pax Cybernetica*, *Solarpunk Dawn* — each with three canonical objectives
+- **Eight scenarios:** *Modern Day*, *Fragmented Markets*, *Resilience Decade*, *Soviet Triumph*, *Pax Cybernetica*, *Solarpunk Dawn*, *Divided Sovereignty*, *Resource Crucible* — each with three canonical objectives
 - **Objective-driven victory:** every scenario exposes three visible objectives evaluated after each turn; rival nations can also win by completing multi-turn strategic agendas
 - **Game modes:** Sandbox (light consequences), Normal (standard campaign), Iron Man (doubled sovereign risks, no reloading)
 - **Three save slots** with redundant local persistence and optional Turso cloud mirroring
@@ -62,7 +62,7 @@ Players choose **exactly one** external route in campaign setup or Settings:
 
 | Route | Models | Endpoint |
 |-------|--------|----------|
-| **NVIDIA NIM** | `minimaxai/minimax-m3`, `moonshotai/kimi-k2.6`, `deepseek-ai/deepseek-v4-flash` (round-robin) | `https://integrate.api.nvidia.com/v1/chat/completions` |
+| **NVIDIA NIM** | `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k2.6`, `deepseek-ai/deepseek-v4-flash-0731` (round-robin) | `https://integrate.api.nvidia.com/v1/chat/completions` |
 | **OpenRouter Free** | `openrouter/free` | OpenRouter |
 
 Routing is **strict** across all AI surfaces — turns, the decision matrix, advisor answers, and diplomacy. A missing key or provider failure stays on the selected route and is shown to the player; there is no silent fallback or hedged-request race. Configure `NVIDIA_API_KEY` and `OPENROUTER_API_KEY` in the native app's Settings or campaign setup screen. **Never commit API keys.**
