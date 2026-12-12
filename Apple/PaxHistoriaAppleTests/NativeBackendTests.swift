@@ -4249,8 +4249,8 @@ final class NativeBackendTests: XCTestCase {
         // Let's run a turn, which should trigger the invasion
         let postInvasionState = NativeGameEngine.apply(turnGen, to: invasionState, months: 1)
 
-        // The agendaProgress of ARG should be reset to 0
-        XCTAssertEqual(postInvasionState.aiCountryStates["ARG"]?.agendaProgress, 0)
+        // Invasion resets agendaProgress from 100 to 0 before end-of-turn simulateAIDrift advances it by months * 4
+        XCTAssertEqual(postInvasionState.aiCountryStates["ARG"]?.agendaProgress, 4)
 
         // There should be a timeline event about invasion success or fail
         let hasInvasionEvent = postInvasionState.timeline.contains { event in
