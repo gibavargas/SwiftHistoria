@@ -4094,9 +4094,9 @@ final class NativeBackendTests: XCTestCase {
         playerLedger.publicApprovalPercent = 45.0 // low approval, high risk of losing
         playerLedger.nextElectionRound = 2
         state.economicLedgers[state.country.code] = playerLedger
-        state.round = 2
+        state.round = 1
 
-        // Advance turn by 1 month to trigger simulateAIDrift
+        // Advance turn by 1 month to trigger simulateAIDrift at round 2
         let turn = NativeGeneratedTurn(events: [], stabilityDelta: 0, summary: "No external news.", worldTensionDelta: 0)
         let applied = NativeGameEngine.apply(turn, to: state, months: 1)
 
@@ -4111,21 +4111,26 @@ final class NativeBackendTests: XCTestCase {
 
     func testAutocracyCoupTrigger() {
         var state = makeState()
-        // Setup CHN as an autocracy with extremely low approval
-        var chnLedger = NativeStrategyContextDatabase.startingEconomicLedger(forCode: "CHN", scenario: NativeScenarioCatalog.defaultScenario)
-        chnLedger.governmentType = "autocracy"
-        chnLedger.publicApprovalPercent = 15.0 // Critically low
-        state.economicLedgers["CHN"] = chnLedger
+        // Setup player country as an autocracy with critically low approval so coup emits timeline event
+        var playerLedger = state.economicLedger
+        playerLedger.governmentType = "autocracy"
+        playerLedger.publicApprovalPercent = 10.0
+        playerLedger.realGrowthPercent = -4.0
+        state.economicLedger = playerLedger
+        state.economicLedgers[state.country.code] = playerLedger
 
-        // Let's run simulation loop several times using simulateAIDrift directly to verify coup triggers
+        // Advance round across simulateAIDrift ticks so round-seeded coup RNG draws fresh values
         var testState = state
-        for _ in 1 ... 10 {
+        for round in 1 ... 10 {
+            testState.round = round
             NativeStrategyContextDatabase.simulateAIDrift(state: &testState, months: 1)
         }
 
-        // Coup event should have fired and decried autocracy downfall
+        // Coup event should have fired and recorded autocracy downfall
         let coupEvents = testState.timeline.filter { $0.id.hasPrefix("coup-") }
         XCTAssertTrue(coupEvents.count > 0)
+        let finalGovType = testState.economicLedgers[state.country.code]?.governmentType
+        XCTAssertTrue(finalGovType == "democracy" || finalGovType == "hybrid")
     }
 
     func testIdeologicalRelationshipDrift() {
@@ -4291,9 +4296,10 @@ final class NativeBackendTests: XCTestCase {
         XCTAssertGreaterThan(testStateRecruit.militaryUnits["infantry", default: 0], recruitState.militaryUnits["infantry", default: 0])
 
         var attritState = makeState()
+        attritState.militaryUnits["infantry"] = 20
         attritState.budgetMilitarySlider = 0.10 // attrition threshold is < 0.20
         var testStateAttrit = attritState
-        db.simulateAIDrift(state: &testStateAttrit, months: 1)
+        db.simulateAIDrift(state: &testStateAttrit, months: 3)
 
         XCTAssertLessThan(testStateAttrit.militaryUnits["infantry", default: 0], attritState.militaryUnits["infantry", default: 0])
     }
@@ -4491,10 +4497,12 @@ final class NativeBackendTests: XCTestCase {
         var autocracyLedger = db.startingEconomicLedger(forCode: "CHN", scenario: NativeScenarioCatalog.defaultScenario)
         autocracyLedger.governmentType = "autocracy"
         autocracyLedger.publicApprovalPercent = 10.0 // Critically low approval (<25%)
+        autocracyLedger.realGrowthPercent = -4.0
         coupState.economicLedgers["CHN"] = autocracyLedger
 
         var postCoupState = coupState
-        for _ in 1 ... 20 {
+        for round in 1 ... 20 {
+            postCoupState.round = round
             db.simulateAIDrift(state: &postCoupState, months: 1)
             let type = postCoupState.economicLedgers["CHN"]?.governmentType ?? "autocracy"
             if type == "democracy" || type == "hybrid" {
@@ -4515,7 +4523,8 @@ final class NativeBackendTests: XCTestCase {
         collapseState.economicLedgers["BRA"] = unstableDemocracy
 
         var postCollapseState = collapseState
-        for _ in 1 ... 30 {
+        for round in 1 ... 30 {
+            postCollapseState.round = round
             db.simulateAIDrift(state: &postCollapseState, months: 1)
             let type = postCollapseState.economicLedgers["BRA"]?.governmentType ?? "democracy"
             if type == "autocracy" || type == "hybrid" {
@@ -4532,11 +4541,15 @@ final class NativeBackendTests: XCTestCase {
         var hybridLedger = db.startingEconomicLedger(forCode: "RUS", scenario: NativeScenarioCatalog.defaultScenario)
         hybridLedger.governmentType = "hybrid"
         hybridLedger.publicApprovalPercent = 80.0
+        hybridLedger.securityIndex = 85.0
+        hybridLedger.realGrowthPercent = 3.0
+        hybridLedger.inflationPercent = 2.0
         libState.stability = 85
         libState.economicLedgers["RUS"] = hybridLedger
 
         var postLibState = libState
-        for _ in 1 ... 30 {
+        for round in 1 ... 30 {
+            postLibState.round = round
             db.simulateAIDrift(state: &postLibState, months: 1)
             if postLibState.economicLedgers["RUS"]?.governmentType == "democracy" {
                 break
@@ -4550,11 +4563,15 @@ final class NativeBackendTests: XCTestCase {
         var fragileHybrid = db.startingEconomicLedger(forCode: "RUS", scenario: NativeScenarioCatalog.defaultScenario)
         fragileHybrid.governmentType = "hybrid"
         fragileHybrid.publicApprovalPercent = 15.0
+        fragileHybrid.securityIndex = 15.0
+        fragileHybrid.realGrowthPercent = -4.0
+        fragileHybrid.inflationPercent = 12.0
         consState.stability = 15
         consState.economicLedgers["RUS"] = fragileHybrid
 
         var postConsState = consState
-        for _ in 1 ... 30 {
+        for round in 1 ... 30 {
+            postConsState.round = round
             db.simulateAIDrift(state: &postConsState, months: 1)
             if postConsState.economicLedgers["RUS"]?.governmentType == "autocracy" {
                 break
@@ -5190,7 +5207,7 @@ final class NativeBackendTests: XCTestCase {
     func testPersistenceSkipsOversizedUserDefaultsBlobs() throws {
         let defaults = makeDefaults()
         let persistenceDirectory = try makePersistenceDirectory()
-        let store = try NativeCampaignStore(
+        let store = NativeCampaignStore(
             defaults: defaults,
             aiService: FakeNativeAIService(),
             persistenceDirectory: persistenceDirectory
