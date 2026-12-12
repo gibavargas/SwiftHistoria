@@ -58,8 +58,16 @@ final class LivingWorldSession: ObservableObject {
 
     static let speedLevels: [Int] = [1, 2, 4, 8, 16] // days per second
 
-    init(playerCountryCode: String, seed: UInt64? = nil, slot: Int = 1, language: NativeGameLanguage? = nil, defaults: UserDefaults = .standard, persistenceDirectory: URL? = nil) {
-        self.playerCountryCode = playerCountryCode
+    init(
+        playerCountryCode: String,
+        seed: UInt64? = nil,
+        slot: Int = 1,
+        language: NativeGameLanguage? = nil,
+        defaults: UserDefaults = .standard,
+        persistenceDirectory: URL? = nil,
+        interactiveDecisions: Bool = false
+    ) {
+        let canonicalCode = LivingWorldFactory.canonicalCode(playerCountryCode)
         self.slot = slot
         self.defaults = defaults
         let dir = persistenceDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -72,15 +80,27 @@ final class LivingWorldSession: ObservableObject {
         // language it was generated with.
         let resolvedLanguage = language ?? NativeGameLanguage.normalized(defaults.string(forKey: NativeCampaignStore.selectedLanguageKey))
 
-        if let loaded = Self.load(slot: slot, directory: dir), loaded.playerCountryCode == playerCountryCode {
+        if var loaded = Self.load(slot: slot, directory: dir),
+           loaded.playerCountryCode.map(LivingWorldFactory.canonicalCode) == canonicalCode
+        {
+            self.playerCountryCode = loaded.playerCountryCode ?? canonicalCode
+            if interactiveDecisions {
+                loaded.interactiveDecisionsEnabled = true
+            }
             world = loaded
             logger.info("Living world resumed day=\(loaded.dayIndex) slot=\(slot)")
         } else {
-            let worldSeed = seed ?? Self.seedFromCountry(playerCountryCode)
-            world = LivingWorldFactory.makeWorld(seed: worldSeed, playerCode: playerCountryCode)
-            world.language = resolvedLanguage
+            self.playerCountryCode = canonicalCode
+            let worldSeed = seed ?? Self.seedFromCountry(canonicalCode)
+            var generated = LivingWorldFactory.makeWorld(
+                seed: worldSeed,
+                playerCode: canonicalCode,
+                interactiveDecisionsEnabled: interactiveDecisions
+            )
+            generated.language = resolvedLanguage
+            world = generated
             persist()
-            logger.info("Living world generated seed=\(worldSeed) countries=\(self.world.countries.count)")
+            logger.info("Living world generated seed=\(worldSeed) countries=\(generated.countries.count)")
         }
     }
 
@@ -214,13 +234,14 @@ final class LivingWorldSession: ObservableObject {
 
     func declareWar(on target: String) {
         guard let country = playerCountry, target != playerCountryCode, !world.wars.contains(where: { $0.attacker == playerCountryCode && $0.defender == target }) else { return }
+        let targetName = world.countries[target]?.name ?? target
         let warID = "war-\(playerCountryCode)-\(target)-\(world.dayIndex)"
         world.wars.append(LWWar(
             id: warID,
             attacker: playerCountryCode,
             defender: target,
             startedDay: world.dayIndex,
-            warGoal: "Concessions from \(world.countries[target]?.name ?? target)",
+            warGoal: LWProse.string(.warGoalConcessions, language: world.language, ["country": targetName]),
             attackerAllies: LivingWorldTick.allies(of: playerCountryCode, world: world),
             defenderAllies: LivingWorldTick.allies(of: target, world: world),
             fronts: [LWFront(id: "\(warID)-front-1", attacker: playerCountryCode, defender: target, progress: 0, intensity: 0.8)],
@@ -232,8 +253,8 @@ final class LivingWorldSession: ObservableObject {
         world.history.append(LWEventRecord(
             id: "war-\(warID)",
             day: world.dayIndex,
-            title: "\(country.name) declares war on \(world.countries[target]?.name ?? target)",
-            summary: "Our ambassadors have left the capital; the reserves are called up.",
+            title: LWProse.string(.warDeclarationTitle, language: world.language, ["country": country.name, "target": targetName]),
+            summary: LWProse.string(.warDeclarationSummary, language: world.language),
             countryCode: playerCountryCode,
             rarity: .rare,
             severity: 0.9

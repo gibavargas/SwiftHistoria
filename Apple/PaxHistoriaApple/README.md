@@ -34,7 +34,11 @@ Defines the AI service protocol surface, strict provider preference (NVIDIA NIM 
 
 `DynamicAIService.swift`, `NativeNVIDIAService.swift`, and `NativeOpenRouterService.swift`
 
-Own strict external-provider routing. The player selects NVIDIA NIM (hosting `minimaxai/minimax-m3`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash` in round-robin) or OpenRouter Free. Every AI surface stays on that selected route and exposes failures without switching providers.
+Own strict external-provider routing. The player selects NVIDIA NIM (hosting `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash-0731` in round-robin) or OpenRouter Free. Every AI surface stays on that selected route and exposes failures without switching providers.
+
+`NativeAlternativeHistoryCatalog.swift` and `NativeCountryEventsCatalog.swift`
+
+Decode the bundled `alternative_history_events.json` (500 scenario events) and `country_events.json` (1,200 flagship country events), plus synthesize 100-event policy trees for remaining nations in `CountryCatalog.all`.
 
 `NativeStrategyContextDatabase.swift`
 
@@ -93,7 +97,7 @@ The optional 8-character `hexLeverCode` lets generated events nudge the simulati
 
 ## Persistence Notes
 
-The native app writes a versioned envelope, a last-good envelope backup, and a legacy state file. It also mirrors key data in `UserDefaults`.
+The native app writes a versioned envelope, a last-good envelope backup, and a legacy state file on disk. It also mirrors the primary save envelope in `UserDefaults` when it fits within 256 KB.
 
 If `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are configured in Settings or the process environment, saves are also mirrored through Turso SQL-over-HTTP into `native_campaign_saves`. Turso writes run in the background so local file persistence remains the fast launch path; Turso is used for recovery only when no local file or `UserDefaults` copy is available.
 
@@ -108,9 +112,9 @@ Persistent campaign history is intentionally uncapped. Do not trim timelines, wo
 
 ## AI Notes
 
-The NVIDIA choice calls `https://integrate.api.nvidia.com/v1/chat/completions`, balancing requests between `minimaxai/minimax-m3`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash` via round-robin, with temperature `1.0` (for DeepSeek) or `0.6` (for others) and top-p `0.95`/`0.90`. The OpenRouter Free choice uses `openrouter/free`. The app adds no session token budget; provider-side technical and account limits still apply.
+The NVIDIA choice calls `https://integrate.api.nvidia.com/v1/chat/completions`, balancing requests between `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash-0731` via round-robin, with temperature `1.0` (for DeepSeek) or `0.6` (for others) and top-p `0.95`/`0.90`. The OpenRouter Free choice uses `openrouter/free`. The app adds no session token budget; provider-side technical and account limits still apply.
 
-Apple Foundation Models have a small local context window compared with remote providers. The shared prompt harness keeps prompts compact, evidence-based, and schema-oriented. The strategy context database is the source of grounded facts and consequence ranges; avoid adding large free-form prompt context without trimming or summarizing it.
+`NativePromptHarness` keeps prompts compact, evidence-based, and schema-oriented, clamping cloud routes to `cloudCharacterLimit` (32,000 characters). The strategy context database is the source of grounded facts and consequence ranges; avoid adding large free-form prompt context without trimming or summarizing it.
 
 All prompt families use the same explicit mechanic-code protocol: `⟦ECO⟧` economic resilience, `⟦MKT⟧` market confidence, `⟦STB⟧` internal stability, `⟦SEC⟧` security anxiety, `⟦DIP⟧` diplomatic leverage, `⟦MIL⟧` military readiness, and `⟦TNS⟧` world tension. Suggestions output primary and secondary codes; consequence events output one code that must belong to the linked order. Narrative prose never executes mechanics. The parser still reads legacy raw track names for save compatibility. `hexLeverCode` remains the separate bounded protocol for economic, security, and map-control deltas.
 

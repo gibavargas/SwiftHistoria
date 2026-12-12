@@ -490,4 +490,133 @@ final class LivingWorldEngineTests: XCTestCase {
         let pendingES = try XCTUnwrap(worldES.pendingDecision)
         XCTAssertTrue(pendingES.title.contains("Fibra Submarina"), "Spanish world must localize decision title")
     }
+
+    func testMarketOrdersResetDaily() {
+        var world = LivingWorldFactory.makeWorld(seed: 42, playerCode: "BRA", minorCount: 4)
+        world = LivingWorldTick.advanceDay(world, playerOrders: nil)
+        let day1GrainSupply = world.market.supply["grain"] ?? 0
+        world = LivingWorldTick.advanceDay(world, playerOrders: nil)
+        let day2GrainSupply = world.market.supply["grain"] ?? 0
+
+        XCTAssertGreaterThan(day1GrainSupply, 0)
+        // Daily reset keeps day 2 supply on single-day magnitude rather than compounding ~2x.
+        XCTAssertLessThan(day2GrainSupply, day1GrainSupply * 1.25)
+    }
+
+    func testBuildingProfitSubtractsInputCostsAndContributesToTreasury() throws {
+        var worldWithMills = LivingWorldFactory.makeWorld(seed: 7, playerCode: "USA", minorCount: 0)
+        var usa = try XCTUnwrap(worldWithMills.countries["USA"])
+        usa.infrastructure = 100
+        usa.taxLevel = 0.30
+        usa.spendingLevel = 0.25
+        usa.treasury = 100.0
+        usa.buildings = [LWBuilding(type: .steelMills, levels: 2, staffing: 1.0, lastProfit: 0)]
+        worldWithMills.countries = ["USA": usa]
+
+        var worldNoBuildings = worldWithMills
+        worldNoBuildings.countries["USA"]?.buildings = []
+
+        let orders = LWBrainOrders()
+        let tickedWithMills = LivingWorldTick.advanceDay(worldWithMills, playerOrders: orders)
+        let tickedNoBuildings = LivingWorldTick.advanceDay(worldNoBuildings, playerOrders: orders)
+
+        let updatedUSA = try XCTUnwrap(tickedWithMills.countries["USA"])
+        let baselineUSA = try XCTUnwrap(tickedNoBuildings.countries["USA"])
+        let steelProfit = try XCTUnwrap(updatedUSA.buildings.first?.lastProfit)
+        let grossRevenue = 2.0 * 55.0 * 0.01
+
+        // Expected profit = 1.10 - 0.808 (minerals + lumber) - 0.016 (wages) = 0.276
+        XCTAssertLessThan(steelProfit, grossRevenue)
+        XCTAssertEqual(steelProfit, 0.276, accuracy: 0.001)
+        XCTAssertGreaterThan(updatedUSA.treasury, baselineUSA.treasury)
+        XCTAssertEqual(updatedUSA.treasury - baselineUSA.treasury, 0.292 * 0.30 * 0.15, accuracy: 0.0001)
+    }
+
+    func testJapanAndChinaDoNotSpawnDuplicatesInLivingWorld() {
+        for requestedCode in ["JPN", "CHN", "JAP", "CHI"] {
+            let world = LivingWorldFactory.makeWorld(seed: 123, playerCode: requestedCode, minorCount: 4)
+            XCTAssertNil(world.countries["JAP"], "Legacy code JAP must not duplicate JPN")
+            XCTAssertNil(world.countries["CHI"], "Legacy code CHI must not duplicate CHN")
+            XCTAssertNotNil(world.countries["JPN"])
+            XCTAssertNotNil(world.countries["CHN"])
+
+            let japanCount = world.countries.values.filter { $0.name == "Japan" }.count
+            let chinaCount = world.countries.values.filter { $0.name == "China" }.count
+            XCTAssertEqual(japanCount, 1)
+            XCTAssertEqual(chinaCount, 1)
+        }
+    }
+
+    func testInteractiveLivingWorldTriggersDynamicCrisisDecision() throws {
+        var world = LivingWorldFactory.makeWorld(
+            seed: 2026,
+            playerCode: "USA",
+            minorCount: 4,
+            interactiveDecisionsEnabled: true
+        )
+        world.completedChainEvents = ["lw-grain-surge", "soviet-coup-sweep", "fashoda-confrontation", "resource-aquifer-crisis"]
+        for code in world.sortedCountryCodes() {
+            world.countries[code]?.radicals = 0.05
+            world.countries[code]?.treasury = 50.0
+        }
+        world.countries["USA"]?.radicals = 0.50
+        XCTAssertTrue(world.eventFlags.isEmpty)
+
+        world = LivingWorldTick.advanceDay(world, playerOrders: nil)
+        let pending = try XCTUnwrap(world.pendingDecision, "Interactive world must trigger crisis decision even when eventFlags starts empty")
+        XCTAssertEqual(pending.id, "lw-general-strike-USA")
+
+        // Verify periodic country catalog sampling covers both even and odd indices (0 on day 15, 1 on day 45)
+        var samplingWorld = LivingWorldFactory.makeWorld(
+            seed: 2026,
+            playerCode: "USA",
+            minorCount: 4,
+            interactiveDecisionsEnabled: true
+        )
+        samplingWorld.completedChainEvents = [
+            "lw-grain-surge",
+            "soviet-coup-sweep",
+            "fashoda-confrontation",
+            "resource-aquifer-crisis",
+            "cyber-fiber-blackout"
+        ]
+        for code in samplingWorld.sortedCountryCodes() {
+            samplingWorld.countries[code]?.radicals = 0.05
+            samplingWorld.countries[code]?.treasury = 50.0
+        }
+        samplingWorld.dayIndex = 15
+        let day15Event = try XCTUnwrap(LivingWorldTick.evaluateNextChainCandidate(
+            world: samplingWorld,
+            rng: LWRNG(worldSeed: samplingWorld.worldSeed, dayIndex: 15)
+        ))
+        samplingWorld.dayIndex = 45
+        let day45Event = try XCTUnwrap(LivingWorldTick.evaluateNextChainCandidate(
+            world: samplingWorld,
+            rng: LWRNG(worldSeed: samplingWorld.worldSeed, dayIndex: 45)
+        ))
+        let usaEvents = NativeCountryEventsCatalog.events(forCountryCode: "USA")
+        XCTAssertEqual(day15Event.id, usaEvents[0].id)
+        XCTAssertEqual(day45Event.id, usaEvents[1].id)
+    }
+
+    func testDeclareWarUsesWorldLanguage() throws {
+        let suite = try XCTUnwrap(UserDefaults(suiteName: "lw-war-lang-\(UUID().uuidString)"))
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("lw-war-lang-\(UUID().uuidString)")
+        let session = LivingWorldSession(
+            playerCountryCode: "BRA",
+            seed: 77,
+            slot: 1,
+            language: .portuguese,
+            defaults: suite,
+            persistenceDirectory: dir
+        )
+
+        session.declareWar(on: "USA")
+
+        let war = try XCTUnwrap(session.world.wars.last)
+        XCTAssertTrue(war.warGoal.contains("Concessões de"), "Expected Portuguese war goal, got: \(war.warGoal)")
+        let record = try XCTUnwrap(session.world.history.last)
+        XCTAssertTrue(record.title.contains("declara guerra a"), "Expected Portuguese war title, got: \(record.title)")
+        XCTAssertTrue(record.summary.contains("Exércitos mobilizam-se"), "Expected Portuguese war summary, got: \(record.summary)")
+    }
 }

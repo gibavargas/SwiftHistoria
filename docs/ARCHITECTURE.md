@@ -12,7 +12,7 @@ That boundary matters because the Apple app must remain native SwiftUI. Do not r
 
 `Apple/PaxHistoriaApple/`
 
-The active native Apple product. It contains the SwiftUI UI, campaign state store, local world model, deterministic game engine, NVIDIA/OpenRouter routing, and Apple Foundation Models integration.
+The active native Apple product. It contains the SwiftUI UI, campaign state store, local world model, deterministic game engine, Living World engine, JSON event catalogs (`alternative_history_events.json` and `country_events.json`), and strict NVIDIA NIM / OpenRouter Free routing.
 
 `Apple/PaxHistoriaAppleTests/`
 
@@ -40,7 +40,7 @@ The Swift-native app is organized around four core layers:
 
 4. AI service and strategy context
 
-`DynamicAIService.swift` is the strict two-route provider dispatcher. The player selects `NativeNVIDIAService.swift` for NVIDIA NIM (balancing `minimaxai/minimax-m3`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash`) or `NativeOpenRouterService.swift` with `openrouter/free`. Missing keys and provider failures remain on the selected route. `NativeStrategyContextDatabase.swift` supplies grounded fact packets, consequence rules, action memory, deterministic economic ledger updates, and prompt evidence.
+`DynamicAIService.swift` is the strict two-route provider dispatcher. The player selects `NativeNVIDIAService.swift` for NVIDIA NIM (balancing `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash-0731`) or `NativeOpenRouterService.swift` with `openrouter/free`. Missing keys and provider failures remain on the selected route. `NativeStrategyContextDatabase.swift` supplies grounded fact packets, consequence rules, action memory, deterministic economic ledger updates, and prompt evidence.
 
 ## Native Data Flow
 
@@ -54,7 +54,7 @@ The normal turn flow is:
 6. `DynamicAIService` sends every generation request only through the selected NVIDIA or OpenRouter Free route.
 7. `NativeGameEngine.validated` rejects placeholder text, invalid dates, duplicate IDs, missing independent events, unsafe hidden tracks, and links to unknown actions.
 8. `NativeGameEngine.apply` resolves planned actions, updates economic ledgers, appends events, clamps metrics, preserves full history, and returns the next state.
-9. The store persists the new state as both a versioned envelope and a legacy state backup.
+9. The store persists the new state as a versioned envelope, backup envelope, and legacy state file on disk.
 10. Suggested actions refresh for the new turn.
 
 The important ownership rule: generated content is never trusted until the game engine validates it, and no async response may mutate state after `stateVersion` changes.
@@ -91,7 +91,7 @@ A direct state encoding kept for older save compatibility.
 
 `UserDefaults`
 
-Stores selected country/language/scenario and mirrors the campaign save blobs for additional recovery.
+Stores selected country/language/scenario and mirrors the primary save envelope when it fits within the 256 KB limit.
 
 When changing `NativeCampaignState`, keep decoding tolerant. New fields should have reasonable defaults in `init(from:)`, and `NativeCampaignStore.normalizedLoadedState` should repair old or partially corrupt values.
 
@@ -101,7 +101,7 @@ SwiftHistoria intentionally does not cap persistent campaign complexity. Timelin
 
 Every provider's output is treated as an untrusted draft. The shared service layer is responsible for grounded, schema-oriented prompts; the engine is responsible for validation and application. NVIDIA NIM and OpenRouter Free are explicit, mutually exclusive player choices across turn generation, suggestions, advisor, and diplomacy.
 
-The NVIDIA request contract uses `https://integrate.api.nvidia.com/v1/chat/completions`, balancing requests between `minimaxai/minimax-m3`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash` via round-robin, temperature `1.0` (for DeepSeek) or `0.6` (for others), and top-p `0.95`/`0.90`. NVIDIA and OpenRouter requests omit `max_tokens`, and the app has no session token budget. Provider-side limits still apply.
+The NVIDIA request contract uses `https://integrate.api.nvidia.com/v1/chat/completions`, balancing requests between `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash-0731` via round-robin, temperature `1.0` (for DeepSeek) or `0.6` (for others), and top-p `0.95`/`0.90`. NVIDIA and OpenRouter requests omit `max_tokens`, and the app has no session token budget. Provider-side limits still apply.
 
 Preserve these guardrails:
 

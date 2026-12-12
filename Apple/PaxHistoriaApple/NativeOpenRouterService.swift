@@ -259,7 +259,7 @@ class NativeOpenRouterService: NativeExternalAIService {
         return try OpenRouterTurnParser.turn(from: rawResponse, state: state, months: months)
     }
 
-    private func unifiedTurnPrompt(
+    func unifiedTurnPrompt(
         for state: NativeCampaignState,
         months: Int,
         repairInstruction: String?
@@ -282,11 +282,13 @@ class NativeOpenRouterService: NativeExternalAIService {
             """
         } ?? ""
 
-        return """
+        let prompt = """
         Resolve one SwiftHistoria turn in a single OpenRouter Free response.
         Current campaign:
         - Country: \(state.country.name) (\(state.country.code))
         - Scenario: \(state.scenarioName)
+        - Language: \(state.language.rawValue)
+        \(state.language.promptInstruction)
         - Round: \(state.round)
         - Current date: \(state.gameDate)
         - Target date: \(targetDate)
@@ -348,6 +350,7 @@ class NativeOpenRouterService: NativeExternalAIService {
         2. World event unrelated to the player:
            {"title":"OPEC Announces Supply Restructuring","description":"The Organization of Petroleum Exporting Countries agreed to reduce daily output by 2.1 million barrels, signaling tighter global energy markets.","kind":"world","importance":"major","notable":true,"playerRelated":false,"linkedActionID":null,"effectTarget":"GLOBAL","effectTrack":"⟦MKT⟧","effectMagnitude":-2,"effectSummary":"Energy supply tightening reduces global market confidence by 2.","hexLeverCode":"0xCD42D8","sovereigntyChange":null}
         """
+        return NativePromptHarness.clamped(prompt, characterLimit: NativePromptHarness.cloudCharacterLimit)
     }
 
     private func openRouterOrderLines(_ actions: [NativePlannedAction]) -> String {

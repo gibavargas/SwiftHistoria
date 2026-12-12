@@ -1,7 +1,4 @@
 import Foundation
-#if canImport(CoreML)
-    import CoreML
-#endif
 
 // MARK: - Shared 5 x 5 decision contract
 
@@ -867,12 +864,7 @@ enum NativeWorldSimulator {
                 state: state
             ))
         }
-        let scores = NativeDecisionPolicyAccelerator.shared.scores(
-            heuristicScores: heuristicScores,
-            profile: profile,
-            countryCode: countryCode,
-            state: state
-        )
+        let scores = heuristicScores
         var generator = NativeSplitMix64(seed: mixed(resolvedSeed ^ UInt64(aiState.decisionStep) ^ turnSeed(worldSeed: worldSeed ?? resolvedWorldSeed(for: state), round: state.round)))
         let total = max(1, scores.reduce(0, +))
         var roll = Int(generator.next() % UInt64(total))
@@ -1191,66 +1183,6 @@ private struct NativeSplitMix64 {
         z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
         z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
         return z ^ (z >> 31)
-    }
-}
-
-// MARK: - Optional Neural Engine policy adapter
-
-/// If a compiled `CountryPolicyAgent.mlmodelc` is bundled, Core ML scores the
-/// 25 CPU cells with `.cpuAndNeuralEngine`. The deterministic heuristic remains
-/// the replay-safe fallback and is also used when the model is absent.
-private final class NativeDecisionPolicyAccelerator: @unchecked Sendable {
-    static let shared = NativeDecisionPolicyAccelerator()
-
-    #if canImport(CoreML)
-        private let model: MLModel?
-    #endif
-
-    private init() {
-        #if canImport(CoreML)
-            guard let url = Bundle.main.url(forResource: "CountryPolicyAgent", withExtension: "mlmodelc") else {
-                model = nil
-                return
-            }
-            let configuration = MLModelConfiguration()
-            configuration.computeUnits = .cpuAndNeuralEngine
-            model = try? MLModel(contentsOf: url, configuration: configuration)
-        #endif
-    }
-
-    func scores(
-        heuristicScores: [Int],
-        profile: NativeCPUDecisionProfile,
-        countryCode: String,
-        state: NativeCampaignState
-    ) -> [Int] {
-        #if canImport(CoreML)
-            guard let model,
-                  let features = try? MLMultiArray(shape: [32], dataType: .double)
-            else { return heuristicScores }
-            let profileValues = [profile.risk, profile.patience, profile.cooperation, profile.force, profile.welfare, profile.sovereignty]
-            let ledger = state.economicLedgers[countryCode]
-            let values: [Double] = profileValues.map { Double($0) / 3.0 } + [
-                Double(state.worldTension) / 100.0,
-                (ledger?.realGrowthPercent ?? 0) / 20.0,
-                (ledger?.securityIndex ?? 50) / 100.0,
-                (ledger?.rebelControlPercent ?? 0) / 100.0,
-                Double(state.round % 64) / 64.0
-            ] + heuristicScores.prefix(21).map { Double($0) / 100.0 }
-            for index in 0 ..< min(values.count, features.count) {
-                features[index] = NSNumber(value: values[index])
-            }
-            guard let provider = try? MLDictionaryFeatureProvider(dictionary: ["features": features]),
-                  let output = try? model.prediction(from: provider),
-                  let logits = output.featureValue(for: "scores")?.multiArrayValue,
-                  logits.count >= heuristicScores.count
-            else { return heuristicScores }
-            return heuristicScores.indices.map { index in
-                max(1, heuristicScores[index] + Int(truncating: logits[index]))
-            }
-        #else
-            return heuristicScores
-        #endif
     }
 }
 

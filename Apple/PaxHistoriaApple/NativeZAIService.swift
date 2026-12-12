@@ -340,27 +340,6 @@ class NativeExternalAIService: NativeAIService {
         return reply
     }
 
-    func generateRivalAgentTurns(for state: NativeCampaignState) async throws -> [NativeRivalAgentTurn] {
-        logger.info("\(self.providerDisplayName, privacy: .public) rival multi-agent generation started round=\(state.round)")
-        let prompt = NativePromptHarness.makeRivalMultiAgentPrompt(for: state)
-        let responseText = try await generateTextResponse(
-            prompt: prompt,
-            maxTokens: 800,
-            repairNote: "Provide a JSON array of rival agent actions and dispatches."
-        )
-        logger.info("\(self.providerDisplayName, privacy: .public) rival multi-agent generation completed")
-
-        let candidates = NativeJSONExtraction.candidates(from: responseText)
-        let decoder = JSONDecoder()
-        for candidate in candidates {
-            let data = Data(candidate.utf8)
-            if let turns = try? decoder.decode([NativeRivalAgentTurn].self, from: data) {
-                return turns
-            }
-        }
-        return []
-    }
-
     // MARK: - Internal Lane Slicing
 
     private func generateSlicedTurn(
@@ -1078,24 +1057,6 @@ class NativeExternalAIService: NativeAIService {
             normalizedFoundationUrgency(suggestion.urgency) == suggestion.urgency
     }
 
-    private func eventPrompt(_ basePrompt: String, state: NativeCampaignState, repairNotes: [String]) -> String {
-        let repairBlock = repairNotes.isEmpty ? "" : "\n\nEvent repair notes:\n\(repairNotes.map { "- \($0)" }.joined(separator: "\n"))"
-
-        let recentTitles = state.timeline
-            .prefix(4)
-            .map { sanitizeFoundationModelText($0.title) }
-            .filter { !$0.isEmpty }
-
-        let deduplicationLine = recentTitles.isEmpty ? "" : "\nDo not reuse these themes: \(recentTitles.joined(separator: "; "))."
-
-        return """
-        \(basePrompt)\(repairBlock)\(deduplicationLine)
-        Return one strict JSON object only. Do not include markdown fences, prose, schema labels, or comments.
-        Banned title words: Apple, Native, Generated, Draft, Placeholder, Schema.
-        Use a concrete title like Transit Funding Review, Grid Capacity Program, or School Access Plan.
-        """
-    }
-
     private func textPrompt(_ basePrompt: String, repairNotes: [String]) -> String {
         guard !repairNotes.isEmpty else { return basePrompt }
         return """
@@ -1119,32 +1080,6 @@ class NativeExternalAIService: NativeAIService {
         NativeJSONExtraction.candidates(from: rawText)
     }
 
-    /// Reuse the Apple-native prompt harness so external providers stay aligned with
-    /// the same scenario, mechanics, language, and repair contracts.
-    private func makeIndependentEventPrompt(for state: NativeCampaignState, months: Int, repairInstruction: String?) -> String {
-        NativePromptHarness.makeIndependentEventPrompt(for: state, months: months, repairInstruction: repairInstruction)
-    }
-
-    private func makeEconomicEventPrompt(for state: NativeCampaignState, months: Int, repairInstruction: String?) -> String {
-        NativePromptHarness.makeEconomicEventPrompt(for: state, months: months, repairInstruction: repairInstruction)
-    }
-
-    private func makeDomesticEventPrompt(for state: NativeCampaignState, months: Int, repairInstruction: String?) -> String {
-        NativePromptHarness.makeDomesticEventPrompt(for: state, months: months, repairInstruction: repairInstruction)
-    }
-
-    private func makeGlobalAIActionsPrompt(for state: NativeCampaignState, months: Int, repairInstruction: String?) -> String {
-        NativePromptHarness.makeGlobalAIActionsPrompt(for: state, months: months, repairInstruction: repairInstruction)
-    }
-
-    private func makeActionEventPrompt(for state: NativeCampaignState, action: NativePlannedAction, months: Int, repairInstruction: String?) -> String {
-        NativePromptHarness.makeActionEventPrompt(for: state, action: action, months: months, repairInstruction: repairInstruction)
-    }
-
-    private func makeSummaryPrompt(for state: NativeCampaignState, months: Int, events: [NativeCampaignEvent]) -> String {
-        NativePromptHarness.makeSummaryPrompt(for: state, months: months, events: events)
-    }
-
     private func makeAdvisorPrompt(for state: NativeCampaignState, question: String) -> String {
         NativePromptHarness.makeAdvisorPrompt(for: state, question: question)
     }
@@ -1155,50 +1090,6 @@ class NativeExternalAIService: NativeAIService {
 
     private func makeSuggestionPrompt(for state: NativeCampaignState, focus: String, index: Int) -> String {
         NativePromptHarness.makeSuggestionPrompt(for: state, focus: focus, index: index)
-    }
-
-    private func recentContext(for state: NativeCampaignState) -> String {
-        let recent = state.timeline.prefix(2)
-        if recent.isEmpty {
-            return "No recent events."
-        }
-        return "Recent event context:\n" + recent.map { "- \($0.title): \($0.description)" }.joined(separator: "\n")
-    }
-
-    private func languageInstruction(for state: NativeCampaignState) -> String {
-        state.language == .portuguese ? "Write all description and summary fields in Portuguese." : "Write all description and summary fields in English."
-    }
-
-    private func independentEventExamples(for lang: NativeGameLanguage) -> String {
-        if lang == .portuguese {
-            """
-            [Exemplo 1]
-            {"title":"Índice de Frete Marítimo Estabiliza","description":"A demanda por comércio transatlântico se alinha com a capacidade de navios cargueiros, reduzindo custos de trânsito em corredores globais de suprimentos.","kind":"world","importance":"major","notable":true,"effectTarget":"GLOBAL","effectTrack":"⟦MKT⟧","effectMagnitude":1,"effectSummary":"Custos estáveis de frete marítimo reduzem a fricção de importação, apoiando o comércio."}
-            """
-        } else {
-            """
-            [Exemplo 1]
-            {"title":"Maritime Freight Index Stabilizes","description":"Transatlantic shipping demand aligns with carrier capacity, easing transit costs across major logistics corridors.","kind":"world","importance":"major","notable":true,"effectTarget":"GLOBAL","effectTrack":"⟦MKT⟧","effectMagnitude":1,"effectSummary":"Stable shipping costs ease import friction, supporting global trade."}
-            """
-        }
-    }
-
-    private func hexLeverCodeInstruction() -> String {
-        """
-        Hexadecimal Lever Code:
-        Output a `"hexLeverCode"` representing standard economic deltas. Use an 8-nibble map nudge only when this prompt explicitly asks for a conflict, border, insurgency, fallout, stabilization, conquest, or de-escalation change; otherwise use a 6-nibble economic code or null.
-        Sovereignty change option:
-        Use `"sovereigntyChange"` only for formal political changes, not ordinary occupation or insurgency. Kinds: `secession`, `new-country`, `merge`, `dissolution`. Keep targetCode uppercase A-Z, 3-6 characters. Set null for normal events.
-        Standard options:
-        - `"0x4D21F4"` for Infrastructure Boost
-        - `"0xCD42D8"` for External Shock/Recession
-        - `"0x22FDF3"` for Trade Diplomacy
-        - `"0x11FF12"` for Market confidence signaling
-        - `"0xCD42D882"` for Guerrilla Surge
-        - `"0xCD42D883"` for Nuclear Fallout
-        - `"0x1F1F0264"` for Stabilization Recovery
-        - `"0x22FDF305"` for Contested Border
-        """
     }
 }
 

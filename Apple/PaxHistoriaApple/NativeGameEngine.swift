@@ -935,12 +935,18 @@ enum NativeGameEngine {
         let playerEffects = allEffects.filter {
             resolvedCountryCode(from: $0.target, fallback: state.country.code) == state.country.code
         }
+        let nextMarketState = NativeStrategyContextDatabase.updatedMarketState(
+            from: state.marketState,
+            state: state,
+            months: months
+        )
         let economicLedgers = NativeStrategyContextDatabase.updatedEconomicLedgers(
             from: state.economicLedgers,
             state: state,
             events: generatedEvents,
             months: months,
-            targetDate: targetDate
+            targetDate: targetDate,
+            resolvedMarket: nextMarketState
         )
 
         var mutableLedgers = economicLedgers
@@ -1252,11 +1258,6 @@ enum NativeGameEngine {
             with: nextMilitaryUnits,
             countryCode: state.country.code,
             homeRegionID: playerHomeRegionID
-        )
-        let nextMarketState = NativeStrategyContextDatabase.updatedMarketState(
-            from: state.marketState,
-            state: state,
-            months: months
         )
 
         var finalState = NativeCampaignState(
