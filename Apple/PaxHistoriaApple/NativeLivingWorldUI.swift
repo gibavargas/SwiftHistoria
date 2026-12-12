@@ -343,11 +343,11 @@ struct LivingWorldGameView: View {
 
     private func withTerminationFlush(_ content: some View) -> some View {
         #if os(macOS)
-        content.onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-            session.persistNow()
-        }
+            content.onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                session.persistNow()
+            }
         #else
-        content
+            content
         #endif
     }
 

@@ -1655,14 +1655,14 @@ final class NativeBackendTests: XCTestCase {
                 maxConcurrent: 1
             )
         ]
+        let brainstormPrompt = [
+            "Brainstorm a diverse set of concrete policy ideas for the following strategy-game state.\n" +
+                "Explore economy, society, diplomacy, security, and territorial governance across cautious through transformative postures.\n" +
+                "Do not emit JSON. Do not decide costs, action kinds, target IDs, or sovereignty structures. Those mechanics are owned by the game engine.",
+            NativeDecisionMatrixPrompt.make(for: state)
+        ].joined(separator: "\n\n")
         let brainstorm = try await nvidia.executeProviderRequest(
-            prompt: """
-            Brainstorm a diverse set of concrete policy ideas for the following strategy-game state.
-            Explore economy, society, diplomacy, security, and territorial governance across cautious through transformative postures.
-            Do not emit JSON. Do not decide costs, action kinds, target IDs, or sovereignty structures. Those mechanics are owned by the game engine.
-
-            \(NativeDecisionMatrixPrompt.make(for: state))
-            """,
+            prompt: brainstormPrompt,
             maxTokens: 6000,
             temperature: 0.9,
             thinkingEnabled: true,
@@ -1672,15 +1672,13 @@ final class NativeBackendTests: XCTestCase {
         XCTAssertFalse(brainstorm.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
         let openRouter = NativeOpenRouterService(defaults: defaults)
+        let formatterPrompt = [
+            NativeDecisionMatrixPrompt.make(for: state),
+            "CREATIVE BRAINSTORM FROM DIFFUSIONGEMMA:\n\(brainstorm)",
+            "Use the brainstorm only for player-facing titles, details, and rationales. Return the required strict 25-cell JSON object now."
+        ].joined(separator: "\n\n")
         let formatted = try await openRouter.executeProviderRequest(
-            prompt: """
-            \(NativeDecisionMatrixPrompt.make(for: state))
-
-            CREATIVE BRAINSTORM FROM DIFFUSIONGEMMA:
-            \(brainstorm)
-
-            Use the brainstorm only for player-facing titles, details, and rationales. Return the required strict 25-cell JSON object now.
-            """,
+            prompt: formatterPrompt,
             maxTokens: 8000,
             temperature: 0.2,
             responseFormat: "json_object",
@@ -5156,7 +5154,7 @@ final class NativeBackendTests: XCTestCase {
     }
 
     func testCatalogDetailsHaveNoTruncatedSentencesOrBrokenGrammar() {
-        let danglingWords: Set<String> = [
+        let danglingWords: Set = [
             "of", "for", "with", "in", "to", "the", "on", "and", "by", "a", "an", "from", "at", "via"
         ]
         let brokenFragments = [

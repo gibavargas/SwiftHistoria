@@ -1057,6 +1057,25 @@ class NativeExternalAIService: NativeAIService {
             normalizedFoundationUrgency(suggestion.urgency) == suggestion.urgency
     }
 
+    private func textPrompt(_ basePrompt: String, repairNotes: [String]) -> String {
+        guard !repairNotes.isEmpty else { return basePrompt }
+        return """
+        \(basePrompt)
+        Recent correction requests:
+        \(repairNotes.map { "- \($0)" }.joined(separator: "\n"))
+        Do not return placeholder text, schema labels, unsafe operational instructions, or repeated sentences.
+        """
+    }
+
+    private func suggestionPrompt(_ basePrompt: String, repairNotes: [String]) -> String {
+        let repairBlock = repairNotes.isEmpty ? "" : "\n\nSuggestion repair notes:\n\(repairNotes.map { "- \($0)" }.joined(separator: "\n"))"
+        return """
+        \(basePrompt)\(repairBlock)
+        Return one strict JSON object only. Do not include markdown fences, prose, schema labels, or comments.
+        Banned title words: Apple, Native, Generated, Draft, Placeholder, Schema.
+        """
+    }
+
     private func foundationJSONCandidates(from rawText: String) -> [String] {
         NativeJSONExtraction.candidates(from: rawText)
     }
