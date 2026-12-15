@@ -64,8 +64,7 @@ disabled_rules:
   - vertical_whitespace_opening_braces
   - operator_usage_whitespace
 
-  # --- Size/complexity gates deferred until god-files are decomposed ---
-  - file_length
+  # --- Size/complexity gates partially re-enabled (file_length active below) ---
   - function_body_length
   - type_body_length
   - cyclomatic_complexity
@@ -102,6 +101,10 @@ redundant_void_return: warning
 unused_optional_binding: warning
 generic_type_name:
   max_length: 40
+file_length:
+  warning: 2250
+  error: 2600
+  ignore_comment_only_lines: true
 
 # Report findings relative to the repo root for stable CI output
 reporter: "github-actions-logging"

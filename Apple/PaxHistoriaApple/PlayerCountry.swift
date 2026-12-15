@@ -1,6 +1,6 @@
 import Foundation
 
-struct PlayerCountry: Codable, Hashable, Identifiable {
+struct PlayerCountry: Codable, Hashable, Identifiable, Sendable {
     let code: String
     let name: String
 

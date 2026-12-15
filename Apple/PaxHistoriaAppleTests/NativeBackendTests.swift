@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 @testable import SwiftHistoria
 import XCTest
 
@@ -233,13 +234,46 @@ final class NativeBackendTests: XCTestCase {
 
         let syncedArmies = NativeArmySnapshot.synchronizingArmies(
             [],
-            with: ["infantry": 45, "armor": 20],
+            with: ["infantry": 45, "armor": 20, "air": 12, "naval": 1200],
             countryCode: "BRA",
             homeRegionID: "BRA"
         )
-        XCTAssertEqual(syncedArmies.first?.strength, 65)
+        XCTAssertEqual(syncedArmies.count, 4)
         let derivedUnits = NativeArmySnapshot.militaryUnits(from: syncedArmies, countryCode: "BRA")
-        XCTAssertEqual(derivedUnits["infantry"], 65)
+        XCTAssertEqual(derivedUnits["infantry"], 45)
+        XCTAssertEqual(derivedUnits["armor"], 20)
+        XCTAssertEqual(derivedUnits["air"], 12)
+        XCTAssertEqual(derivedUnits["naval"], 1200)
+    }
+
+    func testSynchronizeDerivedMapIndexesAndTypedLedgerAccessors() throws {
+        var state = makeState()
+        let region = try XCTUnwrap(GeopoliticalMapData.regions(forCountryCode: "ARG").first)
+        state.regionConflicts[region.id] = NativeRegionConflictState(
+            controllerCode: "BRA",
+            intensity: 4,
+            mode: .conventionalOccupation,
+            originalCountryCode: "ARG",
+            regionID: region.id
+        )
+        state.regionConflicts["FALLOUT-TEST"] = NativeRegionConflictState(
+            controllerCode: "ARG",
+            intensity: 5,
+            mode: .nuclearFallout,
+            originalCountryCode: "ARG",
+            regionID: "FALLOUT-TEST"
+        )
+        state.synchronizeDerivedMapIndexes()
+
+        XCTAssertEqual(state.regionOccupations[region.id], "BRA")
+        XCTAssertTrue(state.nuclearFalloutRegions.contains("FALLOUT-TEST"))
+
+        var ledger = state.economicLedger
+        ledger.regime = .hybrid
+        XCTAssertEqual(ledger.governmentType, "hybrid")
+        XCTAssertEqual(ledger.regime, .hybrid)
+        ledger.setReserve(77.5, for: .rareEarths)
+        XCTAssertEqual(ledger.reserve(for: .rareEarths), 77.5)
     }
 
     func testBackgroundSimulationCreatesVisibleStrategicMapActions() {

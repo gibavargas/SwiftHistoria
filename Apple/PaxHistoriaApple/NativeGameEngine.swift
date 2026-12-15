@@ -1310,6 +1310,7 @@ enum NativeGameEngine {
         )
 
         NativeStrategyContextDatabase.simulateAIDrift(state: &finalState, months: months)
+        finalState.synchronizeDerivedMapIndexes()
 
         // Budget effects, elections, coups, AI agendas, and map presence
         // simulation all belong to this turn. Resolve victory only after those

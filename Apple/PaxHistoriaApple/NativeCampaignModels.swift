@@ -2,7 +2,7 @@ import Foundation
 
 /// Player-selectable campaign mode. The enum is persisted, so raw values should
 /// stay stable unless an explicit save migration is added.
-enum NativeGameMode: String, Codable, CaseIterable, Identifiable, Hashable {
+enum NativeGameMode: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case sandbox = "Sandbox"
     case normal = "Normal"
     case ironman = "Iron Man"
@@ -20,7 +20,7 @@ enum NativeGameMode: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 }
 
-enum NativeTerrainType: String, Codable, CaseIterable, Identifiable, Hashable {
+enum NativeTerrainType: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case ocean
     case strait
     case sea
@@ -50,7 +50,7 @@ enum NativeTerrainType: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 }
 
-enum NativeRegionConflictMode: String, Codable, CaseIterable, Identifiable, Hashable {
+enum NativeRegionConflictMode: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case contestedBorder = "contested-border"
     case conventionalOccupation = "conventional-occupation"
     case guerrillaControl = "guerrilla-control"
@@ -83,7 +83,7 @@ enum NativeRegionConflictMode: String, Codable, CaseIterable, Identifiable, Hash
 /// rendering indexes. This richer record explains why a region is drawn as
 /// occupied, contested, insurgent-held, or devastated so future prompts and UI
 /// can reason about the state without inferring too much from color alone.
-struct NativeRegionConflictState: Codable, Hashable, Identifiable {
+struct NativeRegionConflictState: Codable, Hashable, Identifiable, Sendable {
     var controllerCode: String
     var intensity: Int
     var mode: NativeRegionConflictMode
@@ -129,7 +129,7 @@ struct NativeRegionConflictState: Codable, Hashable, Identifiable {
     }
 }
 
-enum NativeAIDoctrine: String, Codable, CaseIterable, Identifiable, Hashable {
+enum NativeAIDoctrine: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case mercantile
     case expansionist
     case isolationist
@@ -151,7 +151,7 @@ enum NativeAIDoctrine: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 }
 
-enum NativeAIBudgetPriority: String, Codable, CaseIterable, Identifiable, Hashable {
+enum NativeAIBudgetPriority: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case growth
     case stability
     case military
@@ -165,7 +165,7 @@ enum NativeAIBudgetPriority: String, Codable, CaseIterable, Identifiable, Hashab
 /// **Tech Tree Eras (#7)**: progressive research eras unlocked by accumulating
 /// research points. Each era grants a per-turn real-growth bonus and raises the
 /// research threshold required to reach the next era.
-enum NativeTechEra: String, Codable, CaseIterable, Identifiable, Hashable {
+enum NativeTechEra: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case industrial
     case digital
     case aiAge = "ai-age"
@@ -231,7 +231,7 @@ enum NativeTechEra: String, Codable, CaseIterable, Identifiable, Hashable {
 
 /// Intelligence visibility level for fog of war.
 /// Determines what economic/diplomatic data the player can see for each country.
-enum NativeIntelVisibility: String, Codable, Hashable {
+enum NativeIntelVisibility: String, Codable, Hashable, Sendable {
     /// Ally or player — full ledger, relationships, doctrines visible
     case full
     /// Neutral — GDP, stability visible; detailed entries hidden
@@ -248,7 +248,7 @@ enum NativeIntelVisibility: String, Codable, Hashable {
     }
 }
 
-enum NativeCountryLifecycle: String, Codable, Hashable {
+enum NativeCountryLifecycle: String, Codable, Hashable, Sendable {
     case active
     case merged
     case dissolved
@@ -259,13 +259,13 @@ enum NativeCountryLifecycle: String, Codable, Hashable {
     }
 }
 
-enum NativeCountrySimulationTier: String, Codable, Hashable {
+enum NativeCountrySimulationTier: String, Codable, Hashable, Sendable {
     case background
     case relevant
     case headline
 }
 
-struct NativeCountryFactionPressure: Codable, Hashable {
+struct NativeCountryFactionPressure: Codable, Hashable, Sendable {
     var institutions: Int
     var military: Int
     var regional: Int
@@ -279,7 +279,7 @@ struct NativeCountryFactionPressure: Codable, Hashable {
     }
 }
 
-enum NativeDiplomaticPosture: String, Codable, Hashable {
+enum NativeDiplomaticPosture: String, Codable, Hashable, Sendable {
     case hostile
     case wary
     case neutral
@@ -287,7 +287,7 @@ enum NativeDiplomaticPosture: String, Codable, Hashable {
     case allied
 }
 
-struct NativeDiplomaticRelation: Codable, Hashable, Identifiable {
+struct NativeDiplomaticRelation: Codable, Hashable, Identifiable, Sendable {
     var sourceCode: String
     var targetCode: String
     var trust: Int
@@ -322,19 +322,19 @@ struct NativeDiplomaticRelation: Codable, Hashable, Identifiable {
     }
 }
 
-enum NativeCountryOutcomeCausality: String, Codable, Hashable {
+enum NativeCountryOutcomeCausality: String, Codable, Hashable, Sendable {
     case autonomous
     case playerInfluenced
     case systemic
 }
 
-enum NativeCountryOutcomePromotion: String, Codable, Hashable {
+enum NativeCountryOutcomePromotion: String, Codable, Hashable, Sendable {
     case background
     case relevant
     case headline
 }
 
-struct NativeCountryTurnOutcome: Codable, Hashable, Identifiable {
+struct NativeCountryTurnOutcome: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var countryCode: String
     var date: String
@@ -393,7 +393,7 @@ struct NativeCountryTurnOutcome: Codable, Hashable, Identifiable {
 }
 
 /// An inter-nation diplomatic dispatch generated by an LLM rival AI agent.
-struct NativeAIDispatch: Codable, Hashable, Identifiable {
+struct NativeAIDispatch: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var senderCode: String
     var recipientCode: String
@@ -422,7 +422,7 @@ struct NativeAIDispatch: Codable, Hashable, Identifiable {
 }
 
 /// A structured turn action emitted by an LLM-driven rival AI agent.
-struct NativeRivalAgentTurn: Codable, Hashable, Identifiable {
+struct NativeRivalAgentTurn: Codable, Hashable, Identifiable, Sendable {
     var id: String {
         actorCode
     }
@@ -451,7 +451,7 @@ struct NativeRivalAgentTurn: Codable, Hashable, Identifiable {
     }
 }
 
-struct NativeAICountryState: Codable, Hashable, Identifiable {
+struct NativeAICountryState: Codable, Hashable, Identifiable, Sendable {
     var countryCode: String
     var doctrine: NativeAIDoctrine
     var budgetPriority: NativeAIBudgetPriority
@@ -554,14 +554,14 @@ struct NativeAICountryState: Codable, Hashable, Identifiable {
     }
 }
 
-enum NativeSovereigntyChangeKind: String, Codable, Hashable {
+enum NativeSovereigntyChangeKind: String, Codable, Hashable, Sendable {
     case dissolution
     case merge
     case newCountry = "new-country"
     case secession
 }
 
-struct NativeSovereigntyChange: Codable, Hashable {
+struct NativeSovereigntyChange: Codable, Hashable, Sendable {
     var kind: NativeSovereigntyChangeKind
     var name: String
     var regionIDs: [String]
@@ -601,7 +601,7 @@ struct NativeSovereigntyChange: Codable, Hashable {
     }
 }
 
-struct NativeSemanticMemory: Codable, Hashable, Identifiable {
+struct NativeSemanticMemory: Codable, Hashable, Identifiable, Sendable {
     var date: String
     var embedding: [Float]
     var id: String
@@ -611,7 +611,7 @@ struct NativeSemanticMemory: Codable, Hashable, Identifiable {
     var track: NativeStrategicTrack
 }
 
-struct NativeCampaignObjective: Hashable, Identifiable {
+struct NativeCampaignObjective: Hashable, Identifiable, Sendable {
     var currentValue: String
     var detail: String
     var deadline: String
@@ -622,7 +622,7 @@ struct NativeCampaignObjective: Hashable, Identifiable {
     var title: String
 }
 
-struct NativeDirectivePreview: Hashable {
+struct NativeDirectivePreview: Hashable, Sendable {
     var capacityAfter: Int
     var cost: Int
     var expectedEffects: [String]
@@ -630,14 +630,14 @@ struct NativeDirectivePreview: Hashable {
     var warning: String?
 }
 
-struct NativeAfterActionMetric: Hashable, Identifiable {
+struct NativeAfterActionMetric: Hashable, Identifiable, Sendable {
     var delta: String
     var id: String
     var label: String
     var value: String
 }
 
-struct NativeAfterActionReport: Hashable {
+struct NativeAfterActionReport: Hashable, Sendable {
     var events: [NativeCampaignEvent]
     var metrics: [NativeAfterActionMetric]
     var resolvedOrderCount: Int
@@ -650,7 +650,7 @@ struct NativeAfterActionReport: Hashable {
 /// newer systems such as action memory, economic ledgers, diplomacy, or
 /// language. Add new fields with defaults in `init(from:)` so existing campaign
 /// files remain loadable.
-struct NativeCampaignState: Codable, Hashable {
+struct NativeCampaignState: Codable, Hashable, Sendable {
     var actionMemory: [NativeActionMemory]
     var advisorMessages: [NativeAdvisorMessage]
     var aiReadiness: NativeAIReadiness
@@ -1017,6 +1017,59 @@ struct NativeCampaignState: Codable, Hashable {
         }
         return conflicts
     }
+
+    /// Keeps legacy map drawing indexes (`regionOccupations`, `nuclearFalloutRegions`)
+    /// strictly synchronized with the authoritative `regionConflicts` dictionary.
+    mutating func synchronizeDerivedMapIndexes() {
+        var falloutSet = Set(nuclearFalloutRegions)
+
+        for (regionID, conflict) in regionConflicts {
+            switch conflict.mode {
+            case .conventionalOccupation, .guerrillaControl:
+                if conflict.controllerCode != conflict.originalCountryCode {
+                    regionOccupations[regionID] = conflict.controllerCode
+                } else {
+                    regionOccupations.removeValue(forKey: regionID)
+                }
+            case .nuclearFallout:
+                falloutSet.insert(regionID)
+            case .stabilization:
+                falloutSet.remove(regionID)
+                if conflict.controllerCode == conflict.originalCountryCode {
+                    regionOccupations.removeValue(forKey: regionID)
+                }
+            case .contestedBorder:
+                break
+            }
+        }
+
+        for (regionID, controllerCode) in regionOccupations where regionConflicts[regionID] == nil {
+            let originalCode = NativeRegionConflictState.countryCode(fromLegacyRegionID: regionID)
+            guard controllerCode != originalCode else { continue }
+            regionConflicts[regionID] = NativeRegionConflictState(
+                controllerCode: controllerCode,
+                intensity: controllerCode == "REB" ? 4 : 3,
+                mode: controllerCode == "REB" ? .guerrillaControl : .conventionalOccupation,
+                originalCountryCode: originalCode,
+                regionID: regionID,
+                summary: "Synchronized from regional occupation state."
+            )
+        }
+
+        for regionID in falloutSet where regionConflicts[regionID] == nil {
+            let originalCode = NativeRegionConflictState.countryCode(fromLegacyRegionID: regionID)
+            regionConflicts[regionID] = NativeRegionConflictState(
+                controllerCode: regionOccupations[regionID] ?? originalCode,
+                intensity: 5,
+                mode: .nuclearFallout,
+                originalCountryCode: originalCode,
+                regionID: regionID,
+                summary: "Synchronized from nuclear fallout state."
+            )
+        }
+
+        nuclearFalloutRegions = falloutSet.sorted()
+    }
 }
 
 private struct LossyDecodableArray<Element: Decodable>: Decodable {
@@ -1041,7 +1094,7 @@ private struct DiscardedDecodableValue: Decodable {}
 /// User-facing language selection plus the prompt instruction used by native
 /// AI generation. Keep schema keys and identifiers out of translation; only
 /// player-visible prose should follow this value.
-enum NativeGameLanguage: String, Codable, CaseIterable, Hashable, Identifiable {
+enum NativeGameLanguage: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
     case english = "English"
     case portuguese = "Portuguese"
     case spanish = "Spanish"
@@ -1151,7 +1204,7 @@ enum TurnTickerProse {
     }
 }
 
-struct NativeScenario: Codable, Hashable, Identifiable {
+struct NativeScenario: Codable, Hashable, Identifiable, Sendable {
     var accentColor: String
     var baseStability: Int
     var baseWorldTension: Int
@@ -1309,19 +1362,19 @@ enum NativeScenarioCatalog {
     }
 }
 
-struct NativeAdvisorMessage: Codable, Hashable, Identifiable {
+struct NativeAdvisorMessage: Codable, Hashable, Identifiable, Sendable {
     var date: String
     var id: String
     var role: NativeAdvisorRole
     var text: String
 }
 
-enum NativeAdvisorRole: String, Codable, Hashable {
+enum NativeAdvisorRole: String, Codable, Hashable, Sendable {
     case advisor
     case leader
 }
 
-struct NativeDiplomaticThread: Codable, Hashable, Identifiable {
+struct NativeDiplomaticThread: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var lastUpdated: String
     var messages: [NativeDiplomaticMessage]
@@ -1329,7 +1382,7 @@ struct NativeDiplomaticThread: Codable, Hashable, Identifiable {
     var summary: String
 }
 
-struct NativeDiplomaticMessage: Codable, Hashable, Identifiable {
+struct NativeDiplomaticMessage: Codable, Hashable, Identifiable, Sendable {
     var date: String
     var id: String
     var speaker: String
@@ -1341,13 +1394,13 @@ struct NativeDiplomaticMessage: Codable, Hashable, Identifiable {
 /// - `success`: The action succeeded and its full primary effects were applied.
 /// - `partial`: The action partially succeeded; reduced positive effects were applied.
 /// - `failure`: The action failed; a negative stability/economic penalty was applied instead.
-enum NativeActionOutcome: String, Codable, Hashable {
+enum NativeActionOutcome: String, Codable, Hashable, Sendable {
     case success
     case partial
     case failure
 }
 
-struct NativePlannedAction: Codable, Hashable, Identifiable {
+struct NativePlannedAction: Codable, Hashable, Identifiable, Sendable {
     /// Capacity paid when this matrix cell entered the queue.
     var administrativeCost: Int
     /// Matrix action family used to preserve intent through turn adjudication.
@@ -1420,12 +1473,12 @@ struct NativePlannedAction: Codable, Hashable, Identifiable {
     }
 }
 
-enum NativeActionStatus: String, Codable, Hashable {
+enum NativeActionStatus: String, Codable, Hashable, Sendable {
     case planned
     case resolved
 }
 
-enum NativeVictoryStatus: String, Codable, Hashable {
+enum NativeVictoryStatus: String, Codable, Hashable, Sendable {
     case ongoing
     case won
     case lostCollapse = "lost-collapse"
@@ -1433,7 +1486,7 @@ enum NativeVictoryStatus: String, Codable, Hashable {
     case lostTimeout = "lost-timeout"
 }
 
-enum NativeOfferType: String, Codable, Hashable {
+enum NativeOfferType: String, Codable, Hashable, Sendable {
     case tradeAgreement = "trade-agreement"
     case militaryAlliance = "military-alliance"
     case nonAggressionPact = "non-aggression"
@@ -1449,14 +1502,14 @@ enum NativeOfferType: String, Codable, Hashable {
     }
 }
 
-enum NativeOfferStatus: String, Codable, Hashable {
+enum NativeOfferStatus: String, Codable, Hashable, Sendable {
     case pending
     case accepted
     case rejected
     case countered
 }
 
-struct NativeDiplomaticOffer: Codable, Hashable, Identifiable {
+struct NativeDiplomaticOffer: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var proposerCode: String
     var type: NativeOfferType
@@ -1530,7 +1583,7 @@ struct NativeDiplomaticOffer: Codable, Hashable, Identifiable {
     }
 }
 
-struct NativeSuggestedAction: Codable, Hashable, Identifiable {
+struct NativeSuggestedAction: Codable, Hashable, Identifiable, Sendable {
     var actionKind: String
     var administrativeCost: Int
     var detail: String
@@ -1601,12 +1654,12 @@ struct NativeSuggestedAction: Codable, Hashable, Identifiable {
     }
 }
 
-struct NativeDecisionEffect: Codable, Hashable {
+struct NativeDecisionEffect: Codable, Hashable, Sendable {
     var track: NativeStrategicTrack
     var magnitude: Int
 }
 
-struct NativeEventDecisionOption: Codable, Hashable, Identifiable {
+struct NativeEventDecisionOption: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var label: String
     var detail: String
@@ -1698,7 +1751,7 @@ struct NativeEventDecisionOption: Codable, Hashable, Identifiable {
     }
 }
 
-struct NativeCampaignEvent: Codable, Hashable, Identifiable {
+struct NativeCampaignEvent: Codable, Hashable, Identifiable, Sendable {
     var date: String
     var description: String
     var id: String
@@ -1750,7 +1803,7 @@ struct NativeCampaignEvent: Codable, Hashable, Identifiable {
     }
 }
 
-enum NativeEventKind: String, Codable, Hashable {
+enum NativeEventKind: String, Codable, Hashable, Sendable {
     case action
     case crisis
     case diplomacy
@@ -1770,13 +1823,13 @@ extension NativeEventKind {
     }
 }
 
-enum NativeEventImportance: String, Codable, Hashable {
+enum NativeEventImportance: String, Codable, Hashable, Sendable {
     case minor
     case major
     case severe
 }
 
-struct NativeStrategicEffect: Codable, Hashable, Identifiable {
+struct NativeStrategicEffect: Codable, Hashable, Identifiable, Sendable {
     var date: String
     var eventId: String
     var id: String
@@ -1786,7 +1839,7 @@ struct NativeStrategicEffect: Codable, Hashable, Identifiable {
     var track: NativeStrategicTrack
 }
 
-enum NativeStrategicTrack: String, Codable, CaseIterable, Hashable, Identifiable {
+enum NativeStrategicTrack: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
     case diplomaticLeverage = "diplomatic-leverage"
     case economicResilience = "economic-resilience"
     case internalStability = "internal-stability"
@@ -1860,7 +1913,7 @@ extension NativeStrategicTrack {
     }
 }
 
-struct NativeAIReadiness: Codable, Hashable {
+struct NativeAIReadiness: Codable, Hashable, Sendable {
     var availability: String
     var checkedAt: String
     var lastError: String
@@ -1963,7 +2016,7 @@ struct NativeAIReadiness: Codable, Hashable {
     }
 }
 
-enum AIServiceError: LocalizedError {
+enum AIServiceError: LocalizedError, Sendable {
     case modelUnavailable(String)
     case generationFailed(String)
     case invalidGeneratedTurn(String)
@@ -2100,7 +2153,7 @@ func containsFoundationPlaceholderText(_ value: String) -> Bool {
     return blockedFragments.contains { normalized.contains($0) }
 }
 
-enum NativeGameEngineError: LocalizedError {
+enum NativeGameEngineError: LocalizedError, Sendable {
     case invalidTurn(String)
 
     var errorDescription: String? {
@@ -2111,7 +2164,7 @@ enum NativeGameEngineError: LocalizedError {
     }
 }
 
-struct NativeGeneratedTurn: Codable, Hashable {
+struct NativeGeneratedTurn: Codable, Hashable, Sendable {
     var events: [NativeCampaignEvent]
     var stabilityDelta: Int
     var summary: String

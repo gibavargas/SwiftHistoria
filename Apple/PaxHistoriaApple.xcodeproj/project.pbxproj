@@ -162,6 +162,26 @@
 		2D2415906F09DF81853D6C9D /* AICompletionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */; };
 		6B456F40C2027A29292E9650 /* WarRoomTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */; };
 		27FAF124182083A2DD49D29C /* WarRoomTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */; };
+		1F0DAC4FC9207CD136AFCA8C /* TurnProgressModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */; };
+		545DCFE8E6DCABD194728F2B /* TurnProgressModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */; };
+		BF82A6279CB450105E412BDA /* NativeEconomicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */; };
+		A4F82EF8A98AA532318A9629 /* NativeEconomicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */; };
+		329E28F78EC97662BDA7C80D /* NativeStrategyContextDatabase+AIDrift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */; };
+		1C31CFC0E4BA0BD39F08633B /* NativeStrategyContextDatabase+AIDrift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */; };
+		C4348291DFF9112CD303B576 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */; };
+		B4F3A9AC56DC88215B34BAB8 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */; };
+		2C5E353E655FB7DDF44F5245 /* NativeStrategyContextDatabase+Events.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */; };
+		8A12F4C2F2B99478549B9A41 /* NativeStrategyContextDatabase+Events.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */; };
+		C35CF4C75D8153695F76B562 /* LivingWorldMenuViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */; };
+		C50C98D5579EBF1AE3D0656A /* LivingWorldMenuViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */; };
+		4FA8D23A80ED52F9155470E0 /* LivingWorldDrawers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */; };
+		8BC0B76D7BC661E342A9871F /* LivingWorldDrawers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */; };
+		3E440C305615B4298424681A /* LivingWorldAtlasMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */; };
+		C84BA9E2EB556FBCE4C2A6BF /* LivingWorldAtlasMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */; };
+		52A6477F1339F638F2D3707B /* LivingWorldOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */; };
+		D5DBCB99853C106C8FF96CFF /* LivingWorldOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */; };
+		B69AB2E2B933E0602E25C75B /* TursoMirrorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */; };
+		DF38EE5000BD829BEBAE2164 /* TursoMirrorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -261,6 +281,16 @@
 		9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIResponseParser.swift; sourceTree = "<group>"; };
 		0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AICompletionClient.swift; sourceTree = "<group>"; };
 		20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WarRoomTheme.swift; sourceTree = "<group>"; };
+		E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TurnProgressModels.swift; sourceTree = "<group>"; };
+		516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeEconomicModels.swift; sourceTree = "<group>"; };
+		63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeStrategyContextDatabase+AIDrift.swift"; sourceTree = "<group>"; };
+		51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeStrategyContextDatabase+RivalGeopolitics.swift"; sourceTree = "<group>"; };
+		3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeStrategyContextDatabase+Events.swift"; sourceTree = "<group>"; };
+		A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldMenuViews.swift; sourceTree = "<group>"; };
+		C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldDrawers.swift; sourceTree = "<group>"; };
+		3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldAtlasMap.swift; sourceTree = "<group>"; };
+		243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldOverlays.swift; sourceTree = "<group>"; };
+		BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TursoMirrorClient.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -374,6 +404,16 @@
 				9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */,
 				0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */,
 				20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */,
+				E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */,
+				516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */,
+				63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */,
+				51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */,
+				3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */,
+				A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */,
+				C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */,
+				3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */,
+				243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */,
+				BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */,
 			);
 			path = PaxHistoriaApple;
 			sourceTree = "<group>";
@@ -657,6 +697,16 @@
 				AD671843FA1E2075C7418B54 /* AIResponseParser.swift in Sources */,
 				96FBEA79918C32AA1A195AC1 /* AICompletionClient.swift in Sources */,
 				6B456F40C2027A29292E9650 /* WarRoomTheme.swift in Sources */,
+				1F0DAC4FC9207CD136AFCA8C /* TurnProgressModels.swift in Sources */,
+				BF82A6279CB450105E412BDA /* NativeEconomicModels.swift in Sources */,
+				329E28F78EC97662BDA7C80D /* NativeStrategyContextDatabase+AIDrift.swift in Sources */,
+				C4348291DFF9112CD303B576 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */,
+				2C5E353E655FB7DDF44F5245 /* NativeStrategyContextDatabase+Events.swift in Sources */,
+				C35CF4C75D8153695F76B562 /* LivingWorldMenuViews.swift in Sources */,
+				4FA8D23A80ED52F9155470E0 /* LivingWorldDrawers.swift in Sources */,
+				3E440C305615B4298424681A /* LivingWorldAtlasMap.swift in Sources */,
+				52A6477F1339F638F2D3707B /* LivingWorldOverlays.swift in Sources */,
+				B69AB2E2B933E0602E25C75B /* TursoMirrorClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -722,6 +772,16 @@
 				62B7629B10D4E7DD0A7C793F /* AIResponseParser.swift in Sources */,
 				2D2415906F09DF81853D6C9D /* AICompletionClient.swift in Sources */,
 				27FAF124182083A2DD49D29C /* WarRoomTheme.swift in Sources */,
+				545DCFE8E6DCABD194728F2B /* TurnProgressModels.swift in Sources */,
+				A4F82EF8A98AA532318A9629 /* NativeEconomicModels.swift in Sources */,
+				1C31CFC0E4BA0BD39F08633B /* NativeStrategyContextDatabase+AIDrift.swift in Sources */,
+				B4F3A9AC56DC88215B34BAB8 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */,
+				8A12F4C2F2B99478549B9A41 /* NativeStrategyContextDatabase+Events.swift in Sources */,
+				C50C98D5579EBF1AE3D0656A /* LivingWorldMenuViews.swift in Sources */,
+				8BC0B76D7BC661E342A9871F /* LivingWorldDrawers.swift in Sources */,
+				C84BA9E2EB556FBCE4C2A6BF /* LivingWorldAtlasMap.swift in Sources */,
+				D5DBCB99853C106C8FF96CFF /* LivingWorldOverlays.swift in Sources */,
+				DF38EE5000BD829BEBAE2164 /* TursoMirrorClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
