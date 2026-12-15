@@ -5199,6 +5199,40 @@ final class NativeBackendTests: XCTestCase {
         }
     }
 
+    func testCatalogSchemaAndMechanicInvariants() {
+        let allCatalogEvents = NativeAlternativeHistoryCatalog.events +
+            NativeCountryEventsCatalog.allEvents +
+            NativeCountryEventsCatalog.events(forCountryCode: "CAN")
+
+        for event in allCatalogEvents {
+            if let hexLever = event.hexLeverCode {
+                XCTAssertNotNil(
+                    NativeStrategyContextDatabase.decodeHexLever(hexLever),
+                    "Event \(event.id) has invalid hexLeverCode '\(hexLever)'"
+                )
+            }
+            if let chainedID = event.chainedEventID {
+                XCTAssertNotNil(
+                    NativeAlternativeHistoryCatalog.event(byId: chainedID),
+                    "Event \(event.id) references unresolved chainedEventID '\(chainedID)'"
+                )
+            }
+            for option in event.decisionOptions ?? [] {
+                XCTAssertFalse(
+                    option.detail.contains("⟦"),
+                    "Option \(option.id) leaks bracketed mechanic tokens into prose: \(option.detail)"
+                )
+                XCTAssertNotEqual(option.effectMagnitude, 0, "Option \(option.id) must have non-zero primary magnitude")
+                if let nextID = option.nextChainedEventID {
+                    XCTAssertNotNil(
+                        NativeAlternativeHistoryCatalog.event(byId: nextID),
+                        "Option \(option.id) references unresolved nextChainedEventID '\(nextID)'"
+                    )
+                }
+            }
+        }
+    }
+
     func testPersistenceSkipsOversizedUserDefaultsBlobs() throws {
         let defaults = makeDefaults()
         let persistenceDirectory = try makePersistenceDirectory()

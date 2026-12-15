@@ -543,10 +543,12 @@ struct NativeClassicDecisionView: View {
                                             .multilineTextAlignment(.leading)
 
                                         HStack(spacing: 8) {
-                                            let isPos = opt.effectMagnitude >= 0
-                                            Text("\(isPos ? "+" : "")\(opt.effectMagnitude) \(opt.effectTrack.displayName)")
-                                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                                .foregroundStyle(isPos ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
+                                            ForEach(Array(opt.allEffects.enumerated()), id: \.offset) { _, effect in
+                                                let isPos = effect.magnitude >= 0
+                                                Text("\(isPos ? "+" : "")\(effect.magnitude) \(effect.track.displayName)")
+                                                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                                    .foregroundStyle(isPos ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
+                                            }
 
                                             if opt.nextChainedEventID != nil {
                                                 Text("⟦CHAIN CASSETTE⟧")

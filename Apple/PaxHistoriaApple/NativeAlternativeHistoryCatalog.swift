@@ -205,7 +205,7 @@ enum NativeAlternativeHistoryCatalog {
                 worldTensionDelta: worldTensionDelta,
                 nextChainedEventID: opt.nextChainedEventID,
                 flagSet: opt.setFlag ?? "flag-\(opt.id)",
-                mechanicCode: event.hexLeverCode
+                mechanicCode: opt.effectTrack.mechanicCode
             )
         }
 

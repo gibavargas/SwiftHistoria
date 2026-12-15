@@ -3474,27 +3474,38 @@ enum NativeStrategyContextDatabase {
                         NativeEventDecisionOption(
                             id: "gkchp-hardline",
                             label: "Affirm Hardline Gosplan Centralization",
-                            detail: "Re-nationalize decentralized trade corridors and commit state treasury to union heavy industry. [⟦ECO⟧ +5, ⟦SEC⟧ +10, ⟦MKT⟧ -10]",
+                            detail: "Re-nationalize decentralized trade corridors and commit state treasury to union heavy industry.",
                             effectTrack: .internalStability,
                             effectMagnitude: 10,
+                            secondaryEffects: [
+                                NativeDecisionEffect(track: .economicResilience, magnitude: 5),
+                                NativeDecisionEffect(track: .securityAnxiety, magnitude: 10),
+                                NativeDecisionEffect(track: .marketConfidence, magnitude: -10)
+                            ],
                             nextChainedEventID: "soviet-ogas-launch",
                             setFlag: "soviet_gkchp"
                         ),
                         NativeEventDecisionOption(
                             id: "gkchp-pragmatic",
                             label: "Cybernetic OGAS Network Modernization",
-                            detail: "Deploy nationwide computerized resource balancing to automate planned quotas without market price shocks. [⟦ECO⟧ +8, ⟦STB⟧ +5]",
+                            detail: "Deploy nationwide computerized resource balancing to automate planned quotas without market price shocks.",
                             effectTrack: .economicResilience,
                             effectMagnitude: 8,
+                            secondaryEffects: [
+                                NativeDecisionEffect(track: .internalStability, magnitude: 5)
+                            ],
                             nextChainedEventID: "soviet-techno-bloc",
                             setFlag: "soviet_gkchp"
                         ),
                         NativeEventDecisionOption(
                             id: "gkchp-decentralized",
                             label: "Treaty of Sovereign Republics Compromise",
-                            detail: "Grant fiscal autonomy to federal republics while maintaining common defense and energy grids. [⟦DIP⟧ +12, ⟦STB⟧ +4]",
+                            detail: "Grant fiscal autonomy to federal republics while maintaining common defense and energy grids.",
                             effectTrack: .diplomaticLeverage,
                             effectMagnitude: 12,
+                            secondaryEffects: [
+                                NativeDecisionEffect(track: .internalStability, magnitude: 4)
+                            ],
                             nextChainedEventID: "soviet-miners-strike",
                             setFlag: "soviet_gkchp"
                         )
@@ -3539,18 +3550,24 @@ enum NativeStrategyContextDatabase {
                         NativeEventDecisionOption(
                             id: "ogas-military",
                             label: "Direct Computing Quotas to Military Pacts",
-                            detail: "Prioritize automated tank and avionics fabrication for Warsaw Pact modernization. [⟦MIL⟧ +15, ⟦TNS⟧ +8]",
+                            detail: "Prioritize automated tank and avionics fabrication for Warsaw Pact modernization.",
                             effectTrack: .militaryReadiness,
                             effectMagnitude: 15,
+                            secondaryEffects: [
+                                NativeDecisionEffect(track: .worldTension, magnitude: 8)
+                            ],
                             nextChainedEventID: nil,
                             setFlag: "soviet_ogas_resolved"
                         ),
                         NativeEventDecisionOption(
                             id: "ogas-consumer",
                             label: "Consumer Goods & Agricultural Optimization",
-                            detail: "Automate collective harvest storage and consumer goods distribution to end retail shortages. [⟦ECO⟧ +10, ⟦STB⟧ +8]",
+                            detail: "Automate collective harvest storage and consumer goods distribution to end retail shortages.",
                             effectTrack: .internalStability,
                             effectMagnitude: 8,
+                            secondaryEffects: [
+                                NativeDecisionEffect(track: .economicResilience, magnitude: 10)
+                            ],
                             nextChainedEventID: nil,
                             setFlag: "soviet_ogas_resolved"
                         )
@@ -3600,27 +3617,36 @@ enum NativeStrategyContextDatabase {
                     NativeEventDecisionOption(
                         id: "fashoda-ultimatum",
                         label: "Deliver Uncompromising Imperial Ultimatum",
-                        detail: "Order total fleet mobilization in the English Channel and threaten immediate bombardment. [⟦TNS⟧ +20, ⟦MIL⟧ +10]",
+                        detail: "Order total fleet mobilization in the English Channel and threaten immediate bombardment.",
                         effectTrack: .worldTension,
                         effectMagnitude: 20,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .militaryReadiness, magnitude: 10)
+                        ],
                         nextChainedEventID: "fashoda-channel-mobilization",
                         setFlag: "fashoda_crisis"
                     ),
                     NativeEventDecisionOption(
                         id: "fashoda-condominium",
                         label: "Negotiate Dual-Sovereignty Nile Condominium",
-                        detail: "Divide trade navigation rights and establish joint garrisons along the Bahr-el-Ghazal watershed. [⟦DIP⟧ +15, ⟦TNS⟧ -10]",
+                        detail: "Divide trade navigation rights and establish joint garrisons along the Bahr-el-Ghazal watershed.",
                         effectTrack: .diplomaticLeverage,
                         effectMagnitude: 15,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .worldTension, magnitude: -10)
+                        ],
                         nextChainedEventID: "fashoda-continental-league",
                         setFlag: "fashoda_crisis"
                     ),
                     NativeEventDecisionOption(
                         id: "fashoda-tactical-pivot",
                         label: "Discreet Tactical Withdrawal for European Leverage",
-                        detail: "Cede the fort in exchange for diplomatic guarantees and recognition in North Africa. [⟦STB⟧ +6, ⟦DIP⟧ +8]",
+                        detail: "Cede the fort in exchange for diplomatic guarantees and recognition in North Africa.",
                         effectTrack: .internalStability,
                         effectMagnitude: 6,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .diplomaticLeverage, magnitude: 8)
+                        ],
                         nextChainedEventID: "fashoda-dreadnought-panic",
                         setFlag: "fashoda_crisis"
                     )
@@ -3667,18 +3693,24 @@ enum NativeStrategyContextDatabase {
                     NativeEventDecisionOption(
                         id: "res-rationing",
                         label: "Enforce Federal Strategic Water Rationing",
-                        detail: "Nationalize agricultural irrigation conduits and prioritize civilian grain basins. [⟦STB⟧ +8, ⟦ECO⟧ -4]",
+                        detail: "Nationalize agricultural irrigation conduits and prioritize civilian grain basins.",
                         effectTrack: .internalStability,
                         effectMagnitude: 8,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .economicResilience, magnitude: -4)
+                        ],
                         nextChainedEventID: "resource-fertilizer-crisis",
                         setFlag: "resource_crisis"
                     ),
                     NativeEventDecisionOption(
                         id: "res-desalination",
                         label: "Crash Desalination & Solar Pipeline Subsidies",
-                        detail: "Authorize emergency capital bonds to construct coastal desalination infrastructure. [⟦ECO⟧ +10, ⟦MKT⟧ +6]",
+                        detail: "Authorize emergency capital bonds to construct coastal desalination infrastructure.",
                         effectTrack: .economicResilience,
                         effectMagnitude: 10,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .marketConfidence, magnitude: 6)
+                        ],
                         nextChainedEventID: nil,
                         setFlag: "resource_crisis"
                     )
@@ -3718,18 +3750,24 @@ enum NativeStrategyContextDatabase {
                     NativeEventDecisionOption(
                         id: "cyber-airgap",
                         label: "Air-Gap Sovereign Industrial Grids",
-                        detail: "Sever external network bridges and revert critical infrastructure to localized manual protocols. [⟦SEC⟧ +15, ⟦MKT⟧ -12]",
+                        detail: "Sever external network bridges and revert critical infrastructure to localized manual protocols.",
                         effectTrack: .securityAnxiety,
                         effectMagnitude: 15,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .marketConfidence, magnitude: -12)
+                        ],
                         nextChainedEventID: "cyber-microgrid-secession",
                         setFlag: "cyber_blackout"
                     ),
                     NativeEventDecisionOption(
                         id: "cyber-quantum",
                         label: "Deploy Quantum Encryption Safeguards",
-                        detail: "Infuse emergency capital into defense quantum key distribution networks. [⟦ECO⟧ +6, ⟦STB⟧ +8]",
+                        detail: "Infuse emergency capital into defense quantum key distribution networks.",
                         effectTrack: .economicResilience,
                         effectMagnitude: 8,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .internalStability, magnitude: 8)
+                        ],
                         nextChainedEventID: nil,
                         setFlag: "cyber_blackout"
                     )
@@ -3769,18 +3807,24 @@ enum NativeStrategyContextDatabase {
                     NativeEventDecisionOption(
                         id: "solar-commons",
                         label: "Codify Bioregional Energy Commons",
-                        detail: "Guarantee universal free solar access and community-governed storage arrays. [⟦STB⟧ +12, ⟦ECO⟧ +6]",
+                        detail: "Guarantee universal free solar access and community-governed storage arrays.",
                         effectTrack: .internalStability,
                         effectMagnitude: 12,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .economicResilience, magnitude: 6)
+                        ],
                         nextChainedEventID: nil,
                         setFlag: "solarpunk_dawn"
                     ),
                     NativeEventDecisionOption(
                         id: "solar-diplomacy",
                         label: "Global Climatic Technology Transfer",
-                        detail: "Export carbon-negative modular housing and drought-resistant polyculture crops. [⟦DIP⟧ +16, ⟦TNS⟧ -12]",
+                        detail: "Export carbon-negative modular housing and drought-resistant polyculture crops.",
                         effectTrack: .diplomaticLeverage,
                         effectMagnitude: 16,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .worldTension, magnitude: -12)
+                        ],
                         nextChainedEventID: nil,
                         setFlag: "solarpunk_dawn"
                     )
@@ -3820,18 +3864,24 @@ enum NativeStrategyContextDatabase {
                     NativeEventDecisionOption(
                         id: "bread-subsidies",
                         label: "Open Strategic Grain Reserves & Subsidize Loaves",
-                        detail: "Drain state emergency reserves to provide price ceilings on staple food. [⟦STB⟧ +14, ⟦ECO⟧ -10]",
+                        detail: "Drain state emergency reserves to provide price ceilings on staple food.",
                         effectTrack: .internalStability,
                         effectMagnitude: 14,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .economicResilience, magnitude: -10)
+                        ],
                         nextChainedEventID: nil,
                         setFlag: "bread_riots"
                     ),
                     NativeEventDecisionOption(
                         id: "bread-crackdown",
                         label: "Deploy Military Police to Clear Distribution Hubs",
-                        detail: "Enforce curfew and arrest strike organizers to resume port logistics. [⟦SEC⟧ +12, ⟦STB⟧ -6]",
+                        detail: "Enforce curfew and arrest strike organizers to resume port logistics.",
                         effectTrack: .securityAnxiety,
                         effectMagnitude: 12,
+                        secondaryEffects: [
+                            NativeDecisionEffect(track: .internalStability, magnitude: -6)
+                        ],
                         nextChainedEventID: nil,
                         setFlag: "bread_riots"
                     )

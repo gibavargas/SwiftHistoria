@@ -1628,6 +1628,11 @@ struct NativeEventDecisionOption: Codable, Hashable, Identifiable {
         effectTrack.mechanicCode
     }
 
+    /// Primary effect followed by all explicit secondary effects for UI display and engine application.
+    var allEffects: [NativeDecisionEffect] {
+        [NativeDecisionEffect(track: effectTrack, magnitude: effectMagnitude)] + secondaryEffects
+    }
+
     init(
         id: String,
         label: String,
@@ -1666,10 +1671,11 @@ struct NativeEventDecisionOption: Codable, Hashable, Identifiable {
         detail = try container.decode(String.self, forKey: .detail)
         effectTrack = try container.decode(NativeStrategicTrack.self, forKey: .effectTrack)
         effectMagnitude = try container.decode(Int.self, forKey: .effectMagnitude)
-        let decodedSecondary = try? container.decodeIfPresent([NativeDecisionEffect].self, forKey: .secondaryEffects)
-        secondaryEffects = (decodedSecondary?.isEmpty == false)
-            ? (decodedSecondary ?? [])
-            : Self.parseSecondaryEffects(from: detail, primaryTrack: effectTrack)
+        if let decodedSecondary = try container.decodeIfPresent([NativeDecisionEffect].self, forKey: .secondaryEffects) {
+            secondaryEffects = decodedSecondary
+        } else {
+            secondaryEffects = Self.parseSecondaryEffects(from: detail, primaryTrack: effectTrack)
+        }
         nextChainedEventID = try container.decodeIfPresent(String.self, forKey: .nextChainedEventID)
         setFlag = try container.decodeIfPresent(String.self, forKey: .setFlag)
     }
