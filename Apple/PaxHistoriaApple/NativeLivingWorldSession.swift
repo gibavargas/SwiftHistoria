@@ -304,16 +304,16 @@ final class LivingWorldSession: ObservableObject {
 
     // MARK: Persistence (shared SlotPersistenceStore)
 
-    static let activeSlotStorageKey = "NATIVE_LIVING_WORLD_SLOT"
-    static let stateFileName = "living-world-state.json"
-    static let backupFileName = "living-world-backup.json"
+    nonisolated static let activeSlotStorageKey = "NATIVE_LIVING_WORLD_SLOT"
+    nonisolated static let stateFileName = "living-world-state.json"
+    nonisolated static let backupFileName = "living-world-backup.json"
 
-    static let persistenceStore = SlotPersistenceStore<LivingWorldState>(
+    nonisolated static let persistenceStore = SlotPersistenceStore<LivingWorldState>(
         primaryFileName: stateFileName,
         backupFileName: backupFileName
     )
 
-    static var defaultDirectory: URL {
+    nonisolated static var defaultDirectory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("SwiftHistoria", isDirectory: true)
             .appendingPathComponent("living-world", isDirectory: true)
@@ -340,19 +340,19 @@ final class LivingWorldSession: ObservableObject {
         }
     }
 
-    static func load(slot: Int, directory: URL) -> LivingWorldState? {
+    nonisolated static func load(slot: Int, directory: URL) -> LivingWorldState? {
         persistenceStore.load(slot: slot, directory: directory)
     }
 
-    static func slotName(_ base: String, slot: Int) -> String {
+    nonisolated static func slotName(_ base: String, slot: Int) -> String {
         SlotPersistenceStore<LivingWorldState>.slotFileName(base, slot: slot)
     }
 
-    static func hasSave(slot: Int, directory: URL? = nil) -> Bool {
+    nonisolated static func hasSave(slot: Int, directory: URL? = nil) -> Bool {
         persistenceStore.hasSave(slot: slot, directory: directory ?? defaultDirectory)
     }
 
-    static func deleteSave(slot: Int, directory: URL? = nil) {
+    nonisolated static func deleteSave(slot: Int, directory: URL? = nil) {
         persistenceStore.delete(slot: slot, directory: directory ?? defaultDirectory)
     }
 }

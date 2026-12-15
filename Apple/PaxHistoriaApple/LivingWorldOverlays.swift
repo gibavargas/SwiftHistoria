@@ -365,7 +365,7 @@ struct LWSliderRow: View {
                 .font(NativeWarRoomTheme.labelFont(.caption2, weight: .bold))
                 .foregroundStyle(NativeWarRoomTheme.ink)
                 .frame(width: 70, alignment: .leading)
-            Slider(value: Binding(get: { value }, set: onChange), in: range)
+            Slider(value: Binding(get: { value }, set: { onChange($0) }), in: range)
                 .tint(NativeWarRoomTheme.brass)
             Text(String(format: "%.0f%%", value * 100))
                 .font(NativeWarRoomTheme.labelFont(.caption, weight: .bold))

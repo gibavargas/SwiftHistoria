@@ -330,13 +330,6 @@ struct NativeStrategyContextPacket: Hashable, Sendable {
     }
 }
 
-/// Local evidence and deterministic economics used by native generation.
-///
-/// Prompt packets from this database are the grounding layer for Apple
-/// Foundation Models. Ledger updates here are deterministic and bounded so the
-/// model can influence the campaign only through validated events and approved
-/// consequence ranges.
-
 private extension Double {
     var percent: String {
         String(format: "%.1f%%", self)
