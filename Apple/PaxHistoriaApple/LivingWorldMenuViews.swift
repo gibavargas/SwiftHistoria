@@ -12,9 +12,7 @@ struct LivingWorldMenuCommentary: View {
     }
 
     static var defaultDirectory: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("SwiftHistoria", isDirectory: true)
-            .appendingPathComponent("living-world", isDirectory: true)
+        LivingWorldSession.defaultDirectory
     }
 
     var body: some View {

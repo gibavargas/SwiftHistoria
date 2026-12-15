@@ -146,7 +146,7 @@ final class NativeCampaignStore: ObservableObject {
     }
 
     nonisolated static func slotFileName(_ baseName: String, slot: Int) -> String {
-        slot == 1 ? baseName : baseName.replacingOccurrences(of: ".json", with: "-slot\(slot).json")
+        SlotPersistenceStore<CampaignStateEnvelope>.slotFileName(baseName, slot: slot)
     }
 
     /// Checks if a slot has a saved campaign.

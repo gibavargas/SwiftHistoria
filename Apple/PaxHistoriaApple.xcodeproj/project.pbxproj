@@ -182,6 +182,8 @@
 		D5DBCB99853C106C8FF96CFF /* LivingWorldOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */; };
 		B69AB2E2B933E0602E25C75B /* TursoMirrorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */; };
 		DF38EE5000BD829BEBAE2164 /* TursoMirrorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */; };
+		AD03C1F917BA2BA18028CCDD /* SlotPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */; };
+		83F15C1D66721EF5EE616001 /* SlotPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -291,6 +293,7 @@
 		3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldAtlasMap.swift; sourceTree = "<group>"; };
 		243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldOverlays.swift; sourceTree = "<group>"; };
 		BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TursoMirrorClient.swift; sourceTree = "<group>"; };
+		E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SlotPersistenceStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -414,6 +417,7 @@
 				3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */,
 				243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */,
 				BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */,
+				E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */,
 			);
 			path = PaxHistoriaApple;
 			sourceTree = "<group>";
@@ -707,6 +711,7 @@
 				3E440C305615B4298424681A /* LivingWorldAtlasMap.swift in Sources */,
 				52A6477F1339F638F2D3707B /* LivingWorldOverlays.swift in Sources */,
 				B69AB2E2B933E0602E25C75B /* TursoMirrorClient.swift in Sources */,
+				AD03C1F917BA2BA18028CCDD /* SlotPersistenceStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -782,6 +787,7 @@
 				C84BA9E2EB556FBCE4C2A6BF /* LivingWorldAtlasMap.swift in Sources */,
 				D5DBCB99853C106C8FF96CFF /* LivingWorldOverlays.swift in Sources */,
 				DF38EE5000BD829BEBAE2164 /* TursoMirrorClient.swift in Sources */,
+				83F15C1D66721EF5EE616001 /* SlotPersistenceStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

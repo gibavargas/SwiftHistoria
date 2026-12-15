@@ -16,12 +16,18 @@ struct CountrySelectionView: View {
     @State private var selectedTheater: StrategicTheaterFilter = .all
     @State private var setupStep = 0 // 0: Scenario/Language; 1: AI Provider; 2: Choose Country
     @AppStorage(NativeSimulationMode.storageKey) private var simulationModeRaw: String = NativeSimulationMode.livingWorld.rawValue
+    @AppStorage(LivingWorldSession.activeSlotStorageKey) private var livingWorldSlot = 1
     @AppStorage(NativeAIProviderPreference.storageKey) private var aiProviderRaw: String = NativeAIProviderPreference.nvidia.rawValue
     /// Keys are stored in the Keychain (NativeSecretStore), not UserDefaults.
     /// These draft fields keep the SecureField UX; every keystroke is mirrored
     /// to the Keychain on change.
     @State private var nvidiaKey = ""
     @State private var openRouterKey = ""
+    @State private var livingWorldSlotSnapshots: [Int: LivingWorldState] = [:]
+
+    private var activeLivingWorldSlot: Int {
+        max(1, min(3, livingWorldSlot))
+    }
 
     private var simulationMode: NativeSimulationMode {
         NativeSimulationMode(rawValue: simulationModeRaw) ?? .livingWorld
@@ -49,7 +55,7 @@ struct CountrySelectionView: View {
 
     private var filteredCountries: [PlayerCountry] {
         let mapped = countries.map { country -> PlayerCountry in
-            if country.code == "RUS", selectedScenarioID == "soviet-triumph" {
+            if !isLivingWorldMode, country.code == "RUS", selectedScenarioID == "soviet-triumph" {
                 return PlayerCountry(code: "RUS", name: "Soviet Union")
             }
             return country
@@ -75,6 +81,9 @@ struct CountrySelectionView: View {
     }
 
     private var selectedScenarioAccentColor: Color {
+        if isLivingWorldMode {
+            return NativeWarRoomTheme.brass
+        }
         if let scenario = scenarios.first(where: { $0.id == selectedScenarioID }) {
             return Color(hex: scenario.accentColor)
         }
@@ -105,19 +114,23 @@ struct CountrySelectionView: View {
                                 VStack(alignment: .leading, spacing: 20) {
                                     header
                                     if isLivingWorldMode {
-                                        LivingWorldMenuCommentary(slot: 1)
+                                        livingWorldEraDeck
+                                        livingWorldSlotDeck
+                                        LivingWorldMenuCommentary(slot: activeLivingWorldSlot)
+                                        languageDeck
+                                    } else {
+                                        scenarioDeck
+                                        languageDeck
+                                        simulationGuide
                                     }
-                                    scenarioDeck
-                                    languageDeck
-                                    simulationGuide
 
                                     Button {
                                         withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
-                                            setupStep = 1
+                                            setupStep = isLivingWorldMode ? 2 : 1
                                         }
                                     } label: {
                                         HStack {
-                                            Text("Continue to AI Setup")
+                                            Text(isLivingWorldMode ? "Continue to Choose Country" : "Continue to AI Setup")
                                                 .fontWeight(.bold)
                                             Image(systemName: "arrow.right")
                                         }
@@ -131,8 +144,8 @@ struct CountrySelectionView: View {
                                 .padding(20)
                                 .frame(maxWidth: 520, alignment: .leading)
                             }
-                        } else if setupStep == 1 {
-                            // Step 1: AI Provider Setup
+                        } else if setupStep == 1, !isLivingWorldMode {
+                            // Step 1: AI Provider Setup (Classic mode only)
                             ScrollView {
                                 VStack(alignment: .leading, spacing: 20) {
                                     HStack {
@@ -153,20 +166,12 @@ struct CountrySelectionView: View {
                                     }
 
                                     VStack(alignment: .leading, spacing: 8) {
-                                        Text(isLivingWorldMode ? "AI Routing (Optional)" : "Configure AI Routing")
+                                        Text("Configure AI Routing")
                                             .font(NativeTypography.mastheadTitle(.title2))
                                             .foregroundStyle(NativeWarRoomTheme.ink)
-                                        Text(
-                                            isLivingWorldMode
-                                                ? "Living World operates fully offline. Optional keys below are saved for Classic AI turns."
-                                                : "Choose NVIDIA API or OpenRouter Free. The game uses only the selected route and shows its failures instead of switching providers."
-                                        )
-                                        .font(.subheadline)
-                                        .foregroundStyle(NativeWarRoomTheme.mutedInk)
-                                    }
-
-                                    if isLivingWorldMode {
-                                        livingWorldOfflineBanner
+                                        Text("Choose NVIDIA API or OpenRouter Free. The game uses only the selected route and shows its failures instead of switching providers.")
+                                            .font(.subheadline)
+                                            .foregroundStyle(NativeWarRoomTheme.mutedInk)
                                     }
 
                                     VStack(spacing: 12) {
@@ -204,13 +209,13 @@ struct CountrySelectionView: View {
                                 HStack {
                                     Button {
                                         withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
-                                            setupStep = 1
+                                            setupStep = isLivingWorldMode ? 0 : 1
                                         }
                                     } label: {
                                         HStack(spacing: 6) {
                                             Image(systemName: "chevron.left")
                                                 .fontWeight(.bold)
-                                            Text("AI Provider Setup")
+                                            Text(isLivingWorldMode ? "Campaign Setup" : "AI Provider Setup")
                                                 .fontWeight(.semibold)
                                         }
                                         .font(.subheadline)
@@ -243,6 +248,15 @@ struct CountrySelectionView: View {
         .onAppear {
             nvidiaKey = NativeSecretStore.string(forKey: "NVIDIA_API_KEY") ?? ""
             openRouterKey = NativeSecretStore.string(forKey: "OPENROUTER_API_KEY") ?? ""
+            refreshLivingWorldSlots()
+        }
+        .onChange(of: simulationModeRaw) { _, _ in
+            if isLivingWorldMode, setupStep == 1 {
+                setupStep = 0
+            }
+            if isLivingWorldMode {
+                refreshLivingWorldSlots()
+            }
         }
         .onChange(of: nvidiaKey) { _, newValue in
             NativeSecretStore.set(newValue, forKey: "NVIDIA_API_KEY")
@@ -252,6 +266,16 @@ struct CountrySelectionView: View {
         }
         .tint(selectedScenarioAccentColor)
         .preferredColorScheme(.dark)
+    }
+
+    private func refreshLivingWorldSlots() {
+        var loaded: [Int: LivingWorldState] = [:]
+        for slot in 1 ... 3 {
+            if let world = LivingWorldSession.load(slot: slot, directory: LivingWorldSession.defaultDirectory) {
+                loaded[slot] = world
+            }
+        }
+        livingWorldSlotSnapshots = loaded
     }
 
     // MARK: - AI Provider Setup Components
@@ -337,11 +361,15 @@ struct CountrySelectionView: View {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 if isLivingWorldMode {
-                    LivingWorldMenuCommentary(slot: 1)
+                    livingWorldEraDeck
+                    livingWorldSlotDeck
+                    LivingWorldMenuCommentary(slot: activeLivingWorldSlot)
+                    languageDeck
+                } else {
+                    scenarioDeck
+                    languageDeck
+                    providerSetupDeck
                 }
-                scenarioDeck
-                languageDeck
-                providerSetupDeck
                 searchField
             }
             .padding(20)
@@ -368,33 +396,133 @@ struct CountrySelectionView: View {
         .accessibilityIdentifier("native-country-selection")
     }
 
-    private var livingWorldOfflineBanner: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "checkmark.shield.fill")
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(NativeWarRoomTheme.fieldGreen)
-                .padding(.top, 2)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text("OFFLINE ENGINE ACTIVE")
-                    .font(NativeTypography.cartographicLabel(.caption2, weight: .bold))
+    private var livingWorldEraDeck: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("1936 Living World", systemImage: "safari.fill")
+                    .font(NativeWarRoomTheme.labelFont(.subheadline))
+                    .foregroundStyle(NativeWarRoomTheme.brass)
+                Spacer()
+                Text("OFFLINE")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
                     .foregroundStyle(NativeWarRoomTheme.fieldGreen)
-                    .tracking(1.2)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(NativeWarRoomTheme.fieldGreen.opacity(0.14), in: Capsule())
+            }
 
-                Text("Living World runs 100% offline with deterministic country brains — API keys are optional (used only if you switch to Classic mode).")
-                    .font(.caption)
-                    .foregroundStyle(NativeWarRoomTheme.mutedInk)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text("Victoria-style daily grand strategy with deterministic country brains, global goods markets, living pops, and dynamic fronts. Runs 100% offline — no API keys required.")
+                .font(.caption)
+                .foregroundStyle(NativeWarRoomTheme.mutedInk)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 8) {
+                Label("1 JAN 1936 START", systemImage: "calendar")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundStyle(NativeWarRoomTheme.parchment)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(NativeWarRoomTheme.graphite.opacity(0.85), in: Capsule())
+
+                Label("DAILY CLOCK · 3 SLOTS", systemImage: "clock.arrow.circlepath")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundStyle(NativeWarRoomTheme.fieldGreen)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(NativeWarRoomTheme.fieldGreen.opacity(0.12), in: Capsule())
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(NativeWarRoomTheme.fieldGreen.opacity(0.11), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .stroke(NativeWarRoomTheme.fieldGreen.opacity(0.35), lineWidth: 1)
+        .padding(14)
+        .warRoomDossier(borderColor: NativeWarRoomTheme.fieldGreen.opacity(0.32), cornerRadius: 10)
+        .accessibilityIdentifier("native-living-world-era-deck")
+    }
+
+    private var livingWorldSlotDeck: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Campaign Save Slots", systemImage: "tray.full")
+                    .font(NativeWarRoomTheme.labelFont(.subheadline))
+                    .foregroundStyle(NativeWarRoomTheme.brass)
+                Spacer()
+                Text("SLOT \(activeLivingWorldSlot)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(NativeWarRoomTheme.brass)
+            }
+
+            HStack(spacing: 8) {
+                ForEach(1 ... 3, id: \.self) { slot in
+                    let isSelected = activeLivingWorldSlot == slot
+                    let saved = livingWorldSlotSnapshots[slot]
+                    Button {
+                        livingWorldSlot = slot
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(saved != nil ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.mutedInk.opacity(0.4))
+                                    .frame(width: 6, height: 6)
+                                Text("SLOT \(slot)")
+                                    .font(NativeTypography.cartographicLabel(.caption2, weight: .bold))
+                                    .foregroundStyle(isSelected ? NativeWarRoomTheme.blackboard : NativeWarRoomTheme.ink)
+                            }
+                            if let saved {
+                                Text("\(saved.playerCountryCode ?? "WORLD") · \(saved.today.stamp)")
+                                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(isSelected ? NativeWarRoomTheme.blackboard.opacity(0.85) : NativeWarRoomTheme.fieldGreen)
+                                    .lineLimit(1)
+                            } else {
+                                Text("Empty")
+                                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(isSelected ? NativeWarRoomTheme.blackboard.opacity(0.75) : NativeWarRoomTheme.mutedInk)
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(isSelected ? NativeWarRoomTheme.brass : NativeWarRoomTheme.graphite.opacity(0.82))
+                        )
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(
+                                    isSelected ? NativeWarRoomTheme.parchment.opacity(0.45) : NativeWarRoomTheme.brass.opacity(0.22),
+                                    lineWidth: 1
+                                )
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("native-living-world-slot-\(slot)")
+                }
+            }
+
+            if let savedActive = livingWorldSlotSnapshots[activeLivingWorldSlot],
+               let savedCode = savedActive.playerCountryCode
+            {
+                let countryName = savedActive.countries[savedCode]?.name ?? savedCode
+                let resumeCountry = countries.first(where: { $0.code == savedCode }) ?? PlayerCountry(code: savedCode, name: countryName)
+                Button {
+                    onSelect(resumeCountry)
+                } label: {
+                    HStack {
+                        Image(systemName: "play.circle.fill")
+                        Text("Resume \(countryName) (Slot \(activeLivingWorldSlot))")
+                            .fontWeight(.bold)
+                        Spacer()
+                        Text(savedActive.today.stamp)
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(NativeWarRoomTheme.fieldGreen.opacity(0.28))
+                .foregroundStyle(NativeWarRoomTheme.fieldGreen)
+                .accessibilityIdentifier("native-living-world-resume")
+            }
         }
-        .accessibilityIdentifier("native-living-world-offline-banner")
+        .padding(14)
+        .warRoomDossier(borderColor: NativeWarRoomTheme.brass.opacity(0.22), cornerRadius: 10)
     }
 
     private var theaterFilterBar: some View {
@@ -553,7 +681,7 @@ struct CountrySelectionView: View {
                 .textCase(.uppercase)
                 .tracking(3.2)
 
-            if let activeState = activeCampaignState {
+            if !isLivingWorldMode, let activeState = activeCampaignState {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "play.circle.fill")
@@ -605,10 +733,14 @@ struct CountrySelectionView: View {
                 .foregroundStyle(NativeWarRoomTheme.ink)
                 .minimumScaleFactor(0.8)
 
-            Text("Choose your scenario, language, and country to begin.")
-                .font(NativeWarRoomTheme.bodyFont())
-                .foregroundStyle(NativeWarRoomTheme.mutedInk)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(
+                isLivingWorldMode
+                    ? "Pick a save slot, language, and nation to enter the 1936 daily simulation."
+                    : "Choose your scenario, language, and country to begin."
+            )
+            .font(NativeWarRoomTheme.bodyFont())
+            .foregroundStyle(NativeWarRoomTheme.mutedInk)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -698,10 +830,6 @@ struct CountrySelectionView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-
-            if isLivingWorldMode {
-                livingWorldOfflineBanner
-            }
 
             VStack(spacing: 10) {
                 ForEach(NativeAIProviderPreference.allCases, id: \.rawValue) { provider in

@@ -125,6 +125,7 @@ final class PaxHistoriaiOSUITests: XCTestCase {
 
     func testSetupScenarioSelectionChangesAccentAndAdvances() {
         let app = launchResetApp()
+        selectClassicMode(in: app)
         let continueButton = app.buttons["native-country-continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 8), "Continue button should exist on scenario selection screen")
 
@@ -137,8 +138,9 @@ final class PaxHistoriaiOSUITests: XCTestCase {
     }
 
     func testSetupProviderCardsAreAllTappable() {
-        // The two supported provider cards should exist and be tappable.
+        // The two supported provider cards should exist and be tappable in Classic mode.
         let app = launchResetApp()
+        selectClassicMode(in: app)
         XCTAssertTrue(app.buttons["native-country-continue"].waitForExistence(timeout: 8))
         app.buttons["native-country-continue"].tap()
         for id in ["native-provider-nvidia", "native-provider-openRouter"] {
@@ -151,10 +153,20 @@ final class PaxHistoriaiOSUITests: XCTestCase {
 
     func testSetupBackNavigationFromProviderStep() {
         let app = launchResetApp()
+        selectClassicMode(in: app)
         app.buttons["native-country-continue"].tap()
         XCTAssertTrue(app.buttons["native-provider-nvidia"].waitForExistence(timeout: 8))
         app.buttons["native-provider-back"].tap()
         XCTAssertTrue(app.buttons["native-country-continue"].waitForExistence(timeout: 4))
+    }
+
+    func testLivingWorldSetupSkipsAIProviderStep() {
+        let app = launchResetApp()
+        XCTAssertTrue(firstElement("native-living-world-era-deck", in: app).waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["native-living-world-slot-1"].waitForExistence(timeout: 4))
+        app.buttons["native-country-continue"].tap()
+        XCTAssertTrue(app.textFields["native-country-search"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["native-provider-nvidia"].exists)
     }
 
     func testSetupBackNavigationFromCountryStep() {
@@ -609,6 +621,12 @@ final class PaxHistoriaiOSUITests: XCTestCase {
         let closeButton = app.buttons["Close report"]
         XCTAssertTrue(closeButton.waitForExistence(timeout: 4), "Missing report dismiss button:\n\(app.debugDescription)")
         closeButton.tap()
+    }
+
+    private func selectClassicMode(in app: XCUIApplication) {
+        let classicButton = app.buttons["native-bottom-mode-classic"]
+        XCTAssertTrue(classicButton.waitForExistence(timeout: 8))
+        classicButton.tap()
     }
 
     private func launchResetApp(fakeAI: Bool = false) -> XCUIApplication {

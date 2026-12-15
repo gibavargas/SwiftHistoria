@@ -17,18 +17,18 @@ If a task says "Swift native", "Mac native", "iOS", "Apple", "Foundation Models"
 1. `docs/ARCHITECTURE.md`
 2. `Apple/PaxHistoriaApple/NativeCampaignStore.swift`
 3. `Apple/PaxHistoriaApple/NativeGameEngine.swift`
-4. `Apple/PaxHistoriaApple/NativeFoundationModelService.swift`
+4. `Apple/PaxHistoriaApple/AIService.swift` and `Apple/PaxHistoriaApple/AIPromptHarness.swift`
 5. `Apple/PaxHistoriaApple/DynamicAIService.swift`
-6. `Apple/PaxHistoriaApple/NativeNVIDIAService.swift`
+6. `Apple/PaxHistoriaApple/AICompletionClient.swift`
 7. `Apple/PaxHistoriaApple/NativeStrategyContextDatabase.swift`
 
 These files define the state, generation, persistence, and native-boundary contracts.
 
 ## Mental Model
 
-The app is a turn-based strategy sandbox.
+The app offers two cleanly separated modes: an offline 1936 Living World daily simulator (`NativeLivingWorldEngine` / `LivingWorldSession`) and a 2010 Classic AI-routed quarterly sandbox.
 
-The player creates planned actions. The AI proposes events and summaries. The deterministic engine validates and applies those drafts. The store persists the result and drives the SwiftUI interface.
+In Classic mode, the player creates planned actions. The AI proposes events and summaries. The deterministic engine validates and applies those drafts. The store persists the result and drives the SwiftUI interface.
 
 The core loop is:
 
@@ -54,9 +54,9 @@ Owns mutable campaign state, async loading flags, draft fields, error surfaces, 
 
 Owns deterministic state creation, generated-turn validation, turn application, metric clamps, date advancement, action resolution, and event/effect normalization.
 
-`NativeFoundationModelService`
+`AIService`, `AIPromptHarness`, `AICompletionClient`, and `AIResponseParser`
 
-Owns Apple Foundation Models prompts, structured JSON decoding, prompt clamping, generation retries, and text-generation tasks for advisor/diplomacy.
+Own the `NativeAIService` protocol, `AIServiceError`, shared prompt builders, prompt clamping, strict JSON/SSE decoding, and provider-agnostic OpenAI-compatible HTTP transport.
 
 `DynamicAIService`, `NativeNVIDIAService`, and `NativeOpenRouterService`
 
@@ -131,8 +131,8 @@ The app loads primary envelope, backup envelope, then legacy state. That order i
 
 Generated content should pass through three filters:
 
-1. Prompt constraints in `NativeFoundationModelService`.
-2. Structured decoding and sanitization in service/model helpers.
+1. Prompt constraints in `AIPromptHarness.swift`.
+2. Structured decoding and sanitization in `AIResponseParser.swift` and model helpers.
 3. `NativeGameEngine.validated` before state application.
 
 Do not trust generated IDs, dates, links, tracks, text quality, or metric ranges until validation has accepted them.
@@ -156,7 +156,7 @@ Do not:
 rg "stateVersion|invalidateInFlightWork|isCurrentStateVersion" Apple/PaxHistoriaApple
 rg "CampaignStateEnvelope|campaign-state-envelope" Apple/PaxHistoriaApple
 rg "validated\\(|apply\\(" Apple/PaxHistoriaApple/NativeGameEngine.swift
-rg "generateSlicedTurn|generateStructuredJSON|clampedFoundationPrompt" Apple/PaxHistoriaApple
+rg "generateTurn|decodeTurnEnvelope|clamped" Apple/PaxHistoriaApple
 rg "NativeStrategyContextDatabase" Apple/PaxHistoriaApple
 ```
 
