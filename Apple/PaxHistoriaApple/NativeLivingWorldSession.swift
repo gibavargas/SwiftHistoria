@@ -70,9 +70,7 @@ final class LivingWorldSession: ObservableObject {
         let canonicalCode = LivingWorldFactory.canonicalCode(playerCountryCode)
         self.slot = slot
         self.defaults = defaults
-        let dir = persistenceDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("SwiftHistoria", isDirectory: true)
-            .appendingPathComponent("living-world", isDirectory: true)
+        let dir = persistenceDirectory ?? Self.defaultDirectory
         self.persistenceDirectory = dir
 
         // Language resolution: explicit argument wins, else the campaign
@@ -304,32 +302,31 @@ final class LivingWorldSession: ObservableObject {
         return LWProse.string(.situationPeace, language: world.language, interp)
     }
 
-    // MARK: Persistence (slot files + backup)
+    // MARK: Persistence (shared SlotPersistenceStore)
 
-    static let stateFileName = "living-world-state.json"
-    static let backupFileName = "living-world-backup.json"
+    nonisolated static let activeSlotStorageKey = "NATIVE_LIVING_WORLD_SLOT"
+    nonisolated static let stateFileName = "living-world-state.json"
+    nonisolated static let backupFileName = "living-world-backup.json"
+
+    nonisolated static let persistenceStore = SlotPersistenceStore<LivingWorldState>(
+        primaryFileName: stateFileName,
+        backupFileName: backupFileName
+    )
+
+    nonisolated static var defaultDirectory: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("SwiftHistoria", isDirectory: true)
+            .appendingPathComponent("living-world", isDirectory: true)
+    }
 
     func persist() {
         daysSinceSave = 0
         lastAutosave = Date()
-        let encoder = JSONEncoder()
-        guard let primary = try? encoder.encode(world) else {
-            logger.error("Living world encode failed")
-            return
-        }
+        let snapshot = world
         let directory = persistenceDirectory
-        let slot = slot
-        let backupTarget = directory.appendingPathComponent(Self.slotName(Self.backupFileName, slot: slot))
-        let primaryTarget = directory.appendingPathComponent(Self.slotName(Self.stateFileName, slot: slot))
+        let activeSlot = slot
         Task.detached(priority: .utility) {
-            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            // Backup = previous primary, then write new primary (same ordering
-            // discipline as the classic store: a crash always leaves a
-            // decodable file).
-            if let previous = try? Data(contentsOf: primaryTarget) {
-                try? previous.write(to: backupTarget, options: [.atomic])
-            }
-            try? primary.write(to: primaryTarget, options: [.atomic])
+            Self.persistenceStore.save(snapshot, slot: activeSlot, directory: directory)
         }
     }
 
@@ -338,44 +335,25 @@ final class LivingWorldSession: ObservableObject {
     func persistNow() {
         daysSinceSave = 0
         lastAutosave = Date()
-        let encoder = JSONEncoder()
-        guard let primary = try? encoder.encode(world) else {
-            logger.error("Living world encode failed")
-            return
+        if Self.persistenceStore.save(world, slot: slot, directory: persistenceDirectory) == nil {
+            logger.error("Living world encode or write failed")
         }
-        let directory = persistenceDirectory
-        let slot = slot
-        let backupTarget = directory.appendingPathComponent(Self.slotName(Self.backupFileName, slot: slot))
-        let primaryTarget = directory.appendingPathComponent(Self.slotName(Self.stateFileName, slot: slot))
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        if let previous = try? Data(contentsOf: primaryTarget) {
-            try? previous.write(to: backupTarget, options: [.atomic])
-        }
-        try? primary.write(to: primaryTarget, options: [.atomic])
     }
 
-    static func load(slot: Int, directory: URL) -> LivingWorldState? {
-        let decoder = JSONDecoder()
-        let primary = directory.appendingPathComponent(slotName(stateFileName, slot: slot))
-        let backup = directory.appendingPathComponent(slotName(backupFileName, slot: slot))
-        if let data = try? Data(contentsOf: primary), let state = try? decoder.decode(LivingWorldState.self, from: data) {
-            return state
-        }
-        if let data = try? Data(contentsOf: backup), let state = try? decoder.decode(LivingWorldState.self, from: data) {
-            return state
-        }
-        return nil
+    nonisolated static func load(slot: Int, directory: URL) -> LivingWorldState? {
+        persistenceStore.load(slot: slot, directory: directory)
     }
 
-    static func slotName(_ base: String, slot: Int) -> String {
-        slot <= 1 ? base : base.replacingOccurrences(of: ".json", with: "-slot\(slot).json")
+    nonisolated static func slotName(_ base: String, slot: Int) -> String {
+        SlotPersistenceStore<LivingWorldState>.slotFileName(base, slot: slot)
     }
 
-    static func hasSave(slot: Int, directory: URL? = nil) -> Bool {
-        let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("SwiftHistoria", isDirectory: true)
-            .appendingPathComponent("living-world", isDirectory: true)
-        return FileManager.default.fileExists(atPath: dir.appendingPathComponent(slotName(stateFileName, slot: slot)).path)
+    nonisolated static func hasSave(slot: Int, directory: URL? = nil) -> Bool {
+        persistenceStore.hasSave(slot: slot, directory: directory ?? defaultDirectory)
+    }
+
+    nonisolated static func deleteSave(slot: Int, directory: URL? = nil) {
+        persistenceStore.delete(slot: slot, directory: directory ?? defaultDirectory)
     }
 }
 

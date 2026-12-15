@@ -1,36 +1,17 @@
 import Foundation
 import OSLog
 
-private final class NativeTurnReductionInput: @unchecked Sendable {
+private struct NativeTurnReductionInput: Sendable {
     let generated: NativeGeneratedTurn
     let state: NativeCampaignState
     let simulationEvents: [NativeCampaignEvent]
     let simulationStates: [String: NativeAICountryState]
     let months: Int
-
-    init(
-        generated: NativeGeneratedTurn,
-        state: NativeCampaignState,
-        simulationEvents: [NativeCampaignEvent],
-        simulationStates: [String: NativeAICountryState],
-        months: Int
-    ) {
-        self.generated = generated
-        self.state = state
-        self.simulationEvents = simulationEvents
-        self.simulationStates = simulationStates
-        self.months = months
-    }
 }
 
-private final class NativeTurnReductionResult: @unchecked Sendable {
+private struct NativeTurnReductionResult: Sendable {
     let validated: NativeGeneratedTurn
     let state: NativeCampaignState
-
-    init(validated: NativeGeneratedTurn, state: NativeCampaignState) {
-        self.validated = validated
-        self.state = state
-    }
 }
 
 /// Main actor owner for native campaign state.
@@ -77,10 +58,6 @@ final class NativeCampaignStore: ObservableObject {
     var sessionTokenUsage: (prompt: Int, completion: Int, total: Int) {
         guard let dyn = aiService as? DynamicAIService else { return (0, 0, 0) }
         return (dyn.sessionPromptTokens, dyn.sessionCompletionTokens, dyn.sessionTotalTokens)
-    }
-
-    var tokenBudgetWarning: Bool {
-        (aiService as? DynamicAIService)?.tokenBudgetWarning ?? false
     }
 
     private nonisolated static func reduceTurn(_ input: NativeTurnReductionInput) throws -> NativeTurnReductionResult {
@@ -169,7 +146,7 @@ final class NativeCampaignStore: ObservableObject {
     }
 
     nonisolated static func slotFileName(_ baseName: String, slot: Int) -> String {
-        slot == 1 ? baseName : baseName.replacingOccurrences(of: ".json", with: "-slot\(slot).json")
+        SlotPersistenceStore<CampaignStateEnvelope>.slotFileName(baseName, slot: slot)
     }
 
     /// Checks if a slot has a saved campaign.
@@ -325,7 +302,7 @@ final class NativeCampaignStore: ObservableObject {
     /// Versioned save wrapper. The raw `NativeCampaignState` is still mirrored
     /// as a legacy fallback, but the envelope is the primary format because it
     /// gives future migrations an explicit schema boundary.
-    struct CampaignStateEnvelope: Codable {
+    struct CampaignStateEnvelope: Codable, Sendable {
         let schemaVersion: Int
         let savedAt: String
         let state: NativeCampaignState

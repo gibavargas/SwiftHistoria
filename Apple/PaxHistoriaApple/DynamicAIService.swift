@@ -25,10 +25,6 @@ class DynamicAIService: NativeAIService {
         sessionPromptTokens + sessionCompletionTokens
     }
 
-    var tokenBudgetWarning: Bool {
-        false
-    }
-
     init(
         defaults: UserDefaults = .standard,
         nvidiaService: NativeNVIDIAService? = nil,
@@ -43,7 +39,7 @@ class DynamicAIService: NativeAIService {
         NativeAIProviderPreference.current(defaults: defaults)
     }
 
-    private var selectedService: NativeExternalAIService {
+    private var selectedService: AICompletionClient {
         switch providerPreference {
         case .nvidia:
             nvidiaService
@@ -61,11 +57,11 @@ class DynamicAIService: NativeAIService {
         }
     }
 
-    private func selectedServiceForRequest() throws -> NativeExternalAIService {
+    private func selectedServiceForRequest() throws -> AICompletionClient {
         let service = selectedService
         lastProviderUsed = service.providerDisplayName
         guard !service.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw NativeFoundationModelError.modelUnavailable(missingKeyMessage)
+            throw AIServiceError.modelUnavailable(missingKeyMessage)
         }
         return service
     }
@@ -89,7 +85,7 @@ class DynamicAIService: NativeAIService {
         months: Int,
         progress: @escaping @MainActor (NativeTurnProgress) -> Void
     ) async throws -> NativeGeneratedTurn {
-        let service: NativeExternalAIService
+        let service: AICompletionClient
         do {
             service = try selectedServiceForRequest()
         } catch {

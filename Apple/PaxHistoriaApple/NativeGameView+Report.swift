@@ -154,12 +154,12 @@ struct MetricCard: View {
         HStack(spacing: 14) {
             Image(systemName: systemImage)
                 .font(.headline)
-                .foregroundStyle(Color.glowingCyan)
+                .foregroundStyle(NativeWarRoomTheme.brass)
                 .frame(width: 40, height: 40)
-                .background(Color.glowingCyan.opacity(0.12), in: Circle())
+                .background(NativeWarRoomTheme.brass.opacity(0.12), in: Circle())
                 .overlay {
                     Circle()
-                        .stroke(Color.glowingCyan.opacity(0.24), lineWidth: 1)
+                        .stroke(NativeWarRoomTheme.brass.opacity(0.24), lineWidth: 1)
                 }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -175,7 +175,7 @@ struct MetricCard: View {
             Spacer()
         }
         .padding(14)
-        .glassmorphicCard(borderColor: .white.opacity(0.08), cornerRadius: 12)
+        .warRoomCard(borderColor: .white.opacity(0.08), cornerRadius: 12)
         .hoverScale(1.02)
     }
 }
@@ -219,16 +219,16 @@ struct ActionRow: View {
             Button(role: .destructive, action: onDelete) {
                 Image(systemName: "trash")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.softRed.opacity(0.8))
+                    .foregroundStyle(NativeWarRoomTheme.threatRed.opacity(0.8))
                     .padding(8)
-                    .background(Color.softRed.opacity(0.1), in: Circle())
+                    .background(NativeWarRoomTheme.threatRed.opacity(0.1), in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Delete order \(action.title)")
             .accessibilityIdentifier("native-delete-order-\(action.id)")
         }
         .padding(12)
-        .glassmorphicCard(borderColor: outcomeBorderColor, cornerRadius: 10)
+        .warRoomCard(borderColor: outcomeBorderColor, cornerRadius: 10)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("native-order-row-\(action.id)")
     }
@@ -246,20 +246,20 @@ struct ActionRow: View {
     }
 
     private var outcomeColor: Color {
-        guard action.status == .resolved else { return Color.iceBlue.opacity(0.4) }
+        guard action.status == .resolved else { return NativeWarRoomTheme.parchment.opacity(0.4) }
         switch action.outcome {
-        case .success: return Color.neonTeal
-        case .partial: return Color.alertGold
-        case .failure: return Color.softRed
-        case nil: return Color.neonTeal
+        case .success: return NativeWarRoomTheme.fieldGreen
+        case .partial: return NativeWarRoomTheme.alertAmber
+        case .failure: return NativeWarRoomTheme.threatRed
+        case nil: return NativeWarRoomTheme.fieldGreen
         }
     }
 
     private var outcomeBorderColor: Color {
         guard action.status == .resolved else { return Color.white.opacity(0.08) }
         switch action.outcome {
-        case .failure: return Color.softRed.opacity(0.18)
-        case .partial: return Color.alertGold.opacity(0.18)
+        case .failure: return NativeWarRoomTheme.threatRed.opacity(0.18)
+        case .partial: return NativeWarRoomTheme.alertAmber.opacity(0.18)
         case .success, nil: return Color.white.opacity(0.08)
         }
     }
@@ -274,9 +274,9 @@ struct ActionRow: View {
 
     private func outcomeBadgeColor(_ outcome: NativeActionOutcome) -> Color {
         switch outcome {
-        case .success: Color.neonTeal
-        case .partial: Color.alertGold
-        case .failure: Color.softRed
+        case .success: NativeWarRoomTheme.fieldGreen
+        case .partial: NativeWarRoomTheme.alertAmber
+        case .failure: NativeWarRoomTheme.threatRed
         }
     }
 }
@@ -543,10 +543,12 @@ struct NativeClassicDecisionView: View {
                                             .multilineTextAlignment(.leading)
 
                                         HStack(spacing: 8) {
-                                            let isPos = opt.effectMagnitude >= 0
-                                            Text("\(isPos ? "+" : "")\(opt.effectMagnitude) \(opt.effectTrack.displayName)")
-                                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                                .foregroundStyle(isPos ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
+                                            ForEach(Array(opt.allEffects.enumerated()), id: \.offset) { _, effect in
+                                                let isPos = effect.magnitude >= 0
+                                                Text("\(isPos ? "+" : "")\(effect.magnitude) \(effect.track.displayName)")
+                                                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                                    .foregroundStyle(isPos ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
+                                            }
 
                                             if opt.nextChainedEventID != nil {
                                                 Text("⟦CHAIN CASSETTE⟧")
@@ -591,31 +593,31 @@ struct NativeEventDigestStrip: View {
                 value: briefing.totalCount,
                 label: "Signals",
                 systemImage: "waveform.path.ecg",
-                color: Color.iceBlue
+                color: NativeWarRoomTheme.parchment
             )
             digestMetric(
                 value: briefing.severeCount,
                 label: "Critical",
                 systemImage: "exclamationmark.triangle.fill",
-                color: briefing.severeCount > 0 ? Color.softRed : Color.secondary
+                color: briefing.severeCount > 0 ? NativeWarRoomTheme.threatRed : Color.secondary
             )
             digestMetric(
                 value: briefing.majorCount,
                 label: "Major",
                 systemImage: "star.fill",
-                color: Color.alertGold
+                color: NativeWarRoomTheme.alertAmber
             )
             digestMetric(
                 value: briefing.nationCount,
                 label: "Nation-linked",
                 systemImage: "building.columns.fill",
-                color: Color.glowingCyan
+                color: NativeWarRoomTheme.brass
             )
             digestMetric(
                 value: briefing.globalCount,
                 label: "Global",
                 systemImage: "globe.americas.fill",
-                color: Color.neonTeal
+                color: NativeWarRoomTheme.fieldGreen
             )
         }
         .accessibilityElement(children: .contain)
@@ -686,9 +688,9 @@ struct NativeCompactEventRow: View {
 
     private var importanceColor: Color {
         switch event.importance {
-        case .severe: Color.softRed
-        case .major: Color.alertGold
-        case .minor: Color.iceBlue.opacity(0.72)
+        case .severe: NativeWarRoomTheme.threatRed
+        case .major: NativeWarRoomTheme.alertAmber
+        case .minor: NativeWarRoomTheme.parchment.opacity(0.72)
         }
     }
 }

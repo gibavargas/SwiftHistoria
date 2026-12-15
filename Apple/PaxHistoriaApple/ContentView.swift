@@ -5,11 +5,16 @@ struct ContentView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(NativeSimulationMode.storageKey) private var simulationModeRaw: String = NativeSimulationMode.livingWorld.rawValue
+    @AppStorage(LivingWorldSession.activeSlotStorageKey) private var livingWorldSlot = 1
     @State private var livingWorldCountry: PlayerCountry?
     @State private var didApplyLaunchConfiguration = false
     @State private var didPrewarmMapData = false
 
     @State private var hasLivingWorldSave = false
+
+    private var activeLivingWorldSlot: Int {
+        max(1, min(3, livingWorldSlot))
+    }
 
     private var simulationMode: NativeSimulationMode {
         NativeSimulationMode(rawValue: simulationModeRaw) ?? .livingWorld
@@ -18,7 +23,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if let lwCountry = livingWorldCountry {
-                LivingWorldGameView(playerCountryCode: lwCountry.code) {
+                LivingWorldGameView(playerCountryCode: lwCountry.code, slot: activeLivingWorldSlot) {
                     livingWorldCountry = nil
                     refreshLivingWorldSaveStatus()
                 }
@@ -53,10 +58,6 @@ struct ContentView: View {
             appState.isGameActive = campaignStore.selectedCountry != nil || livingWorldCountry != nil
             // Move any pre-Keychain plaintext keys into the Keychain once.
             NativeSecretStore.migrateIfNeeded(defaults: campaignStore.defaults)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("LivingWorldDidRequestExit"))) { _ in
-            livingWorldCountry = nil
-            refreshLivingWorldSaveStatus()
         }
         #if os(macOS)
         .onExitCommand {
@@ -95,6 +96,9 @@ struct ContentView: View {
             if newValue == nil {
                 refreshLivingWorldSaveStatus()
             }
+        }
+        .onChange(of: livingWorldSlot) { _, _ in
+            refreshLivingWorldSaveStatus()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if campaignStore.selectedCountry == nil, livingWorldCountry == nil {
@@ -229,7 +233,7 @@ struct ContentView: View {
             Circle()
                 .fill(NativeWarRoomTheme.fieldGreen)
                 .frame(width: 6, height: 6)
-            Text("SAVE SLOT 1 READY")
+            Text("SAVE SLOT \(activeLivingWorldSlot) READY")
                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                 .foregroundStyle(NativeWarRoomTheme.fieldGreen)
         }
@@ -252,7 +256,7 @@ struct ContentView: View {
     }
 
     private func refreshLivingWorldSaveStatus() {
-        hasLivingWorldSave = LivingWorldSession.hasSave(slot: 1, directory: LivingWorldMenuCommentary.defaultDirectory)
+        hasLivingWorldSave = LivingWorldSession.hasSave(slot: activeLivingWorldSlot, directory: LivingWorldSession.defaultDirectory)
     }
 
     private func applyLaunchConfigurationIfNeeded() {

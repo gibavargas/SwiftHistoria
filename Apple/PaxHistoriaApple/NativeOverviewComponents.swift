@@ -773,7 +773,7 @@ struct NativeHeroHeader: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("PAX HISTORIA · THE LIVING ATLAS")
                 .font(.system(.caption, design: .monospaced).weight(.bold))
-                .foregroundStyle(Color.glowingCyan)
+                .foregroundStyle(NativeWarRoomTheme.brass)
                 .textCase(.uppercase)
                 .tracking(2)
             Text(state.lastSummary)
@@ -851,13 +851,13 @@ struct NativeCampaignObjectivesPanel: View {
             HStack {
                 Label("Campaign Objectives", systemImage: "target")
                     .font(NativeTypography.sectionTitle())
-                    .foregroundStyle(Color.neonTeal)
+                    .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                 Spacer()
                 Text(state.victoryStatus.rawValue.uppercased())
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
                     .foregroundStyle(state.victoryStatus == .ongoing
-                        ? Color.alertGold
-                        : (state.victoryStatus == .won ? Color.neonTeal : Color.softRed))
+                        ? NativeWarRoomTheme.alertAmber
+                        : (state.victoryStatus == .won ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed))
             }
 
             if compactVertical {
@@ -897,7 +897,7 @@ struct NativeObjectiveRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: objective.isComplete ? "checkmark.seal.fill" : "circle.dashed")
-                    .foregroundStyle(objective.isComplete ? Color.neonTeal : Color.alertGold)
+                    .foregroundStyle(objective.isComplete ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.alertAmber)
                 Text(objective.title)
                     .font(.callout.weight(.bold))
                     .foregroundStyle(.primary)
@@ -908,11 +908,11 @@ struct NativeObjectiveRow: View {
             }
 
             ProgressView(value: objective.progress)
-                .tint(objective.isComplete ? Color.neonTeal : Color.glowingCyan)
+                .tint(objective.isComplete ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.brass)
 
             Text("\(objective.currentValue) / \(objective.targetValue)")
                 .font(.system(.caption, design: .monospaced).weight(.semibold))
-                .foregroundStyle(objective.isComplete ? Color.neonTeal : Color.iceBlue)
+                .foregroundStyle(objective.isComplete ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.parchment)
 
             Text(objective.detail)
                 .font(.caption)
@@ -923,7 +923,7 @@ struct NativeObjectiveRow: View {
         .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke((objective.isComplete ? Color.neonTeal : Color.white).opacity(0.14), lineWidth: 1)
+                .stroke((objective.isComplete ? NativeWarRoomTheme.fieldGreen : Color.white).opacity(0.14), lineWidth: 1)
         }
     }
 }
@@ -936,11 +936,11 @@ struct NativeAfterActionReportPanel: View {
             HStack {
                 Label("After Action Report", systemImage: "doc.text.magnifyingglass")
                     .font(NativeTypography.sectionTitle())
-                    .foregroundStyle(Color.alertGold)
+                    .foregroundStyle(NativeWarRoomTheme.alertAmber)
                 Spacer()
                 Text("\(report.resolvedOrderCount) ORDERS")
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(Color.iceBlue)
+                    .foregroundStyle(NativeWarRoomTheme.parchment)
             }
 
             Text(report.summary)
@@ -962,7 +962,7 @@ struct NativeAfterActionReportPanel: View {
                         Spacer()
                         Text(metric.delta)
                             .font(.system(.caption, design: .monospaced).weight(.black))
-                            .foregroundStyle(metric.delta.hasPrefix("-") ? Color.softRed : Color.neonTeal)
+                            .foregroundStyle(metric.delta.hasPrefix("-") ? NativeWarRoomTheme.threatRed : NativeWarRoomTheme.fieldGreen)
                     }
                     .padding(8)
                     .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
@@ -972,7 +972,7 @@ struct NativeAfterActionReportPanel: View {
             ForEach(report.events) { event in
                 HStack(alignment: .top, spacing: 8) {
                     Circle()
-                        .fill(event.playerRelated ? Color.glowingCyan : Color.alertGold)
+                        .fill(event.playerRelated ? NativeWarRoomTheme.brass : NativeWarRoomTheme.alertAmber)
                         .frame(width: 7, height: 7)
                         .padding(.top, 5)
                     VStack(alignment: .leading, spacing: 2) {
@@ -1014,11 +1014,11 @@ struct NativeSuggestedActionsPanel: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("Decision matrix", systemImage: "square.grid.3x3.square")
                         .font(NativeTypography.sectionTitle())
-                        .foregroundStyle(Color.glowingCyan)
+                        .foregroundStyle(NativeWarRoomTheme.brass)
                         .help("A complete 5 by 5 board of actions that are legal in the current campaign state.")
                     Text("25 state-valid choices · Provider: \(suggestionProviderName)")
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(Color.alertGold)
+                        .foregroundStyle(NativeWarRoomTheme.alertAmber)
                         .accessibilityIdentifier("native-suggestions-provider-label")
                 }
                 Spacer()
@@ -1061,11 +1061,11 @@ struct NativeSuggestedActionsPanel: View {
                         systemImage: "bolt.horizontal.circle"
                     )
                     .font(.caption)
-                    .foregroundStyle(Color.neonTeal)
+                    .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                 } else {
                     Label("AI-tailored decision matrix active.", systemImage: "sparkles")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.glowingCyan)
+                        .foregroundStyle(NativeWarRoomTheme.brass)
                         .accessibilityIdentifier("native-ai-suggestions-active")
                 }
                 NativeDecisionMatrixBoard(store: store, suggestions: matrixSuggestions)
@@ -1133,14 +1133,14 @@ private struct NativeDecisionMatrixBoard: View {
                         ForEach(NativeDecisionMatrixColumn.allCases) { column in
                             Text(column.title.uppercased())
                                 .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundStyle(Color.alertGold)
+                                .foregroundStyle(NativeWarRoomTheme.alertAmber)
                                 .frame(width: cellWidth, alignment: .leading)
                         }
 
                         ForEach(NativeDecisionMatrixRow.allCases) { row in
                             Label(row.title, systemImage: row.systemImage)
                                 .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                .foregroundStyle(Color.iceBlue)
+                                .foregroundStyle(NativeWarRoomTheme.parchment)
                                 .frame(width: labelWidth, alignment: .leading)
 
                             ForEach(NativeDecisionMatrixColumn.allCases) { column in
@@ -1272,17 +1272,17 @@ private struct NativeDecisionMatrixBoard: View {
                     systemImage: "checklist"
                 )
                 Label("\(remainingPower) power left", systemImage: "bolt.fill")
-                    .foregroundStyle(remainingPower > 0 ? Color.alertGold : Color.softRed)
+                    .foregroundStyle(remainingPower > 0 ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.threatRed)
                 Spacer()
                 Text("All queued orders resolve next turn")
                     .foregroundStyle(.secondary)
             }
             .font(.system(size: 10, weight: .bold, design: .monospaced))
             ProgressView(value: Double(remainingPower), total: Double(totalPower))
-                .tint(remainingPower > 0 ? Color.neonTeal : Color.softRed)
+                .tint(remainingPower > 0 ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
         }
         .padding(10)
-        .background(Color.iceBlue.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
+        .background(NativeWarRoomTheme.parchment.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityIdentifier("native-decision-turn-budget")
     }
 
@@ -1550,7 +1550,7 @@ struct NativeQuickActionPicker: View {
                                         Spacer()
                                         Text("\(action.cost)")
                                             .font(.system(.caption2, design: .monospaced).weight(.bold))
-                                            .foregroundStyle(Color.glowingCyan)
+                                            .foregroundStyle(NativeWarRoomTheme.brass)
                                     }
                                     Text(action.primaryEffects.joined(separator: " · "))
                                         .font(.caption)
@@ -1582,25 +1582,25 @@ struct NativeDirectivePreviewPanel: View {
             HStack {
                 Label("Order Preview", systemImage: "scope")
                     .font(.system(.caption, design: .monospaced).weight(.bold))
-                    .foregroundStyle(Color.glowingCyan)
+                    .foregroundStyle(NativeWarRoomTheme.brass)
                 Spacer()
                 Text(preview.riskLabel.uppercased())
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(preview.warning == nil ? Color.alertGold : Color.softRed)
+                    .foregroundStyle(preview.warning == nil ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.threatRed)
             }
 
             HStack {
                 Text("Cost \(preview.cost)")
                 Spacer()
                 Text("Capacity after \(preview.capacityAfter)")
-                    .foregroundStyle(preview.capacityAfter >= 0 ? Color.neonTeal : Color.softRed)
+                    .foregroundStyle(preview.capacityAfter >= 0 ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
             }
             .font(.system(.caption, design: .monospaced).weight(.semibold))
 
             ForEach(preview.expectedEffects, id: \.self) { effect in
                 HStack(alignment: .top, spacing: 6) {
                     Circle()
-                        .fill(Color.iceBlue)
+                        .fill(NativeWarRoomTheme.parchment)
                         .frame(width: 5, height: 5)
                         .padding(.top, 5)
                     Text(effect)
@@ -1613,14 +1613,14 @@ struct NativeDirectivePreviewPanel: View {
             if let warning = preview.warning {
                 Label(warning, systemImage: "exclamationmark.triangle")
                     .font(.caption)
-                    .foregroundStyle(Color.softRed)
+                    .foregroundStyle(NativeWarRoomTheme.threatRed)
             }
         }
         .padding(10)
         .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke((preview.warning == nil ? Color.glowingCyan : Color.softRed).opacity(0.18), lineWidth: 1)
+                .stroke((preview.warning == nil ? NativeWarRoomTheme.brass : NativeWarRoomTheme.threatRed).opacity(0.18), lineWidth: 1)
         }
         .accessibilityIdentifier("native-directive-preview")
     }

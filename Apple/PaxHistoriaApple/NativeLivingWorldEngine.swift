@@ -15,7 +15,7 @@ import Foundation
 // MARK: Calendar
 
 /// Deterministic proleptic-Gregorian date. No Foundation calendar lookups.
-struct LWDate: Codable, Hashable {
+struct LWDate: Codable, Hashable, Sendable {
     var year: Int
     var month: Int
     var day: Int
@@ -79,7 +79,7 @@ struct LWDate: Codable, Hashable {
 
 // MARK: Goods & market
 
-enum LWGoodCategory: String, Codable, CaseIterable {
+enum LWGoodCategory: String, Codable, CaseIterable, Sendable {
     case stapleFood
     case luxuryFood
     case textiles
@@ -91,7 +91,7 @@ enum LWGoodCategory: String, Codable, CaseIterable {
     case militaryMateriel
 }
 
-struct LWGood: Codable, Hashable {
+struct LWGood: Codable, Hashable, Sendable {
     var id: String
     var category: LWGoodCategory
     var basePrice: Double
@@ -99,7 +99,7 @@ struct LWGood: Codable, Hashable {
 
 /// Single world market with per-good price discovery. Prices are clamped to
 /// base ±75% (Victoria 3 bounds the market; we do the same globally).
-struct LWMarket: Codable, Hashable {
+struct LWMarket: Codable, Hashable, Sendable {
     var supply: [String: Double]
     var demand: [String: Double]
     var prices: [String: Double]
@@ -164,7 +164,7 @@ struct LWMarket: Codable, Hashable {
 
 // MARK: Buildings
 
-enum LWBuildingType: String, Codable, CaseIterable {
+enum LWBuildingType: String, Codable, CaseIterable, Sendable {
     case subsistenceFarms
     case commercialFarms
     case mines
@@ -211,7 +211,7 @@ enum LWBuildingType: String, Codable, CaseIterable {
     }
 }
 
-struct LWBuilding: Codable, Hashable {
+struct LWBuilding: Codable, Hashable, Sendable {
     var type: LWBuildingType
     var levels: Int
     var staffing: Double // 0..1 fraction of levels employed
@@ -220,7 +220,7 @@ struct LWBuilding: Codable, Hashable {
 
 // MARK: Pops & politics
 
-struct LWStrata: Codable, Hashable {
+struct LWStrata: Codable, Hashable, Sendable {
     var lower: Double // millions
     var middle: Double
     var upper: Double
@@ -230,7 +230,7 @@ struct LWStrata: Codable, Hashable {
     }
 }
 
-struct LWInterestGroup: Codable, Hashable {
+struct LWInterestGroup: Codable, Hashable, Sendable {
     var id: String
     var name: String
     var clout: Double // 0..1, share of national political weight
@@ -245,7 +245,7 @@ struct LWInterestGroup: Codable, Hashable {
     static let devout = "ig_devout"
 }
 
-struct LWGovernment: Codable, Hashable {
+struct LWGovernment: Codable, Hashable, Sendable {
     var legitimacy: Double // 0..100
     var govIGs: [String]
     var enactedReforms: [String]
@@ -254,14 +254,14 @@ struct LWGovernment: Codable, Hashable {
 
 // MARK: Country
 
-enum LWCountryStrategy: String, Codable {
+enum LWCountryStrategy: String, Codable, Sendable {
     case balanced
     case expansionist
     case economicTurtle
     case opportunist
 }
 
-struct LWCountry: Codable, Hashable {
+struct LWCountry: Codable, Hashable, Sendable {
     var code: String
     var name: String
     var strategy: LWCountryStrategy
@@ -300,21 +300,21 @@ struct LWCountry: Codable, Hashable {
 
 // MARK: Diplomacy & war
 
-enum LWPactKind: String, Codable {
+enum LWPactKind: String, Codable, Sendable {
     case alliance
     case defensivePact
     case tradeAgreement
     case nonaggression
 }
 
-struct LWPact: Codable, Hashable {
+struct LWPact: Codable, Hashable, Sendable {
     var kind: LWPactKind
     var a: String
     var b: String
     var sinceDay: Int
 }
 
-struct LWFront: Codable, Hashable {
+struct LWFront: Codable, Hashable, Sendable {
     var id: String
     var attacker: String
     var defender: String
@@ -322,7 +322,7 @@ struct LWFront: Codable, Hashable {
     var intensity: Double // 0..1
 }
 
-struct LWWar: Codable, Hashable {
+struct LWWar: Codable, Hashable, Sendable {
     var id: String
     var attacker: String
     var defender: String
@@ -337,7 +337,7 @@ struct LWWar: Codable, Hashable {
 
 // MARK: Events
 
-enum LWEventRarity: String, Codable {
+enum LWEventRarity: String, Codable, Sendable {
     case common
     case daily
     case weekly
@@ -345,7 +345,7 @@ enum LWEventRarity: String, Codable {
     case legendary
 }
 
-struct LWDecisionOption: Codable, Hashable, Identifiable {
+struct LWDecisionOption: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var label: String
     var detail: String
@@ -424,7 +424,7 @@ struct LWDecisionOption: Codable, Hashable, Identifiable {
     }
 }
 
-struct LWDecisionEvent: Codable, Hashable, Identifiable {
+struct LWDecisionEvent: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var day: Int
     var title: String
@@ -491,7 +491,7 @@ struct LWDecisionEvent: Codable, Hashable, Identifiable {
     }
 }
 
-struct LWEventRecord: Codable, Hashable {
+struct LWEventRecord: Codable, Hashable, Sendable {
     var id: String
     var day: Int
     var title: String
@@ -527,7 +527,7 @@ struct LWEventRecord: Codable, Hashable {
 
 // MARK: World state
 
-struct LivingWorldState: Codable {
+struct LivingWorldState: Codable, Sendable {
     var worldSeed: UInt64
     var dayIndex: Int
     var goods: [LWGood]
@@ -632,7 +632,7 @@ struct LivingWorldState: Codable {
 /// Hash-seeded deterministic generator in the engine's established FNV-1a
 /// style. Stateless per draw: every draw names its own stream so tick order
 /// cannot change outcomes.
-struct LWRNG {
+struct LWRNG: Sendable {
     let worldSeed: UInt64
     let dayIndex: Int
 
