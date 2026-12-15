@@ -724,7 +724,7 @@ final class NativeBackendTests: XCTestCase {
     func testAIFailurePreservesManualCampaignState() async throws {
         let service = FakeNativeAIService()
         service.turnHandler = { _, _ in
-            throw NativeFoundationModelError.modelUnavailable("Local model is still preparing.")
+            throw AIServiceError.modelUnavailable("Local model is still preparing.")
         }
         let store = try makeStore(aiService: service)
         store.choose(testCountry)
@@ -1007,7 +1007,6 @@ final class NativeBackendTests: XCTestCase {
         let defaults = makeDefaults()
         defaults.set("nvapi-test-key", forKey: "NVIDIA_API_KEY")
         defaults.set("or-test-key", forKey: "OPENROUTER_API_KEY")
-        defaults.set("zai-test-key", forKey: "ZAI_API_KEY")
         defaults.set(NativeAIProviderPreference.openRouter.rawValue, forKey: NativeAIProviderPreference.storageKey)
 
         let nvidia = NativeNVIDIAService(defaults: defaults)
@@ -1016,7 +1015,6 @@ final class NativeBackendTests: XCTestCase {
         XCTAssertEqual(nvidia.apiEndpoint.absoluteString, "https://integrate.api.nvidia.com/v1/chat/completions")
         XCTAssertEqual(nvidia.modelLanes.map(\.name), ["minimaxai/minimax-m3.1-flash", "moonshotai/kimi-k2.6", "deepseek-ai/deepseek-v4-flash-0731"])
         XCTAssertEqual(nvidia.modelLanes.first?.displayName, "MiniMax-M3.1-Flash")
-        XCTAssertFalse(nvidia.includesThinkingField)
         XCTAssertTrue(nvidia.includesMaxTokensField)
 
         var nvidiaPayload: [String: Any] = [
@@ -1087,10 +1085,6 @@ final class NativeBackendTests: XCTestCase {
         XCTAssertTrue(firstPrompt.contains("\"suggestions\""))
         XCTAssertTrue(firstPrompt.contains("openrouter/free") == false)
         XCTAssertEqual(suggestionsProvider.capturedRequests.first?.maxTokens, 8000)
-
-        let zai = NativeExternalAIService(defaults: defaults)
-        XCTAssertEqual(zai.apiKey, "zai-test-key")
-        XCTAssertEqual(zai.providerDisplayName, "Z.AI")
 
         let store = try makeStore(defaults: defaults)
         XCTAssertEqual(store.selectedAIProviderPreference, .openRouter)
@@ -1317,9 +1311,10 @@ final class NativeBackendTests: XCTestCase {
         }
         """
 
-        let content = try NativeExternalAIService.decodeCompletionContent(
+        let content = try AIResponseParser.decodeCompletionContent(
             from: XCTUnwrap(payload.data(using: .utf8)),
-            providerDisplayName: "OpenRouter"
+            providerDisplayName: "OpenRouter",
+            allowPartialOnLength: true
         )
 
         XCTAssertTrue(content.contains("\"suggestions\""))
@@ -1586,7 +1581,7 @@ final class NativeBackendTests: XCTestCase {
         defaults.set(key, forKey: "OPENROUTER_API_KEY")
         let service = NativeOpenRouterService(defaults: defaults)
         service.modelLanes = [
-            ZAIModelLane(
+            AIModelLane(
                 name: "openai/gpt-oss-20b:free",
                 displayName: "GPT-OSS 20B Free",
                 maxConcurrent: 1
@@ -1649,7 +1644,7 @@ final class NativeBackendTests: XCTestCase {
         let state = makeState()
         let nvidia = NativeNVIDIAService(defaults: defaults)
         nvidia.modelLanes = [
-            ZAIModelLane(
+            AIModelLane(
                 name: "google/diffusiongemma-26b-a4b-it",
                 displayName: "DiffusionGemma 26B",
                 maxConcurrent: 1
@@ -1843,12 +1838,12 @@ final class NativeBackendTests: XCTestCase {
         })
     }
 
-    func testReadinessMapsUnsupportedOSWithoutAdvancing() {
-        let readiness = NativeAIReadiness.failure(NativeFoundationModelError.unsupportedOS)
+    func testReadinessMapsModelUnavailableWithoutAdvancing() {
+        let readiness = NativeAIReadiness.failure(AIServiceError.modelUnavailable("Provider key missing"))
 
-        XCTAssertEqual(readiness.availability, "unsupported-os")
+        XCTAssertEqual(readiness.availability, "model-not-ready")
         XCTAssertFalse(readiness.ok)
-        XCTAssertTrue(readiness.recoverySuggestion.contains("FoundationModels"))
+        XCTAssertTrue(readiness.recoverySuggestion.contains("Settings"))
     }
 
     func testPrintPromptExamples() {
@@ -5268,7 +5263,7 @@ private final class StubNVIDIAGameService: NativeNVIDIAService {
 
     private func failIfNeeded() throws {
         if shouldFail {
-            throw NativeFoundationModelError.generationFailed("NVIDIA fixture failure")
+            throw AIServiceError.generationFailed("NVIDIA fixture failure")
         }
     }
 
@@ -5531,7 +5526,7 @@ private final class FailingOpenRouterGameService: NativeOpenRouterService {
         requestTimeout _: TimeInterval = 90,
         retryLimit _: Int = 2
     ) async throws -> String {
-        throw NativeFoundationModelError.generationFailed("OpenRouter fixture failure")
+        throw AIServiceError.generationFailed("OpenRouter fixture failure")
     }
 }
 

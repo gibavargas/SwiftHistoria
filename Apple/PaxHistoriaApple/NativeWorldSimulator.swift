@@ -189,7 +189,7 @@ enum NativeDecisionMatrixContract {
         let missing = expectedCoordinates.subtracting(actualCoordinates).sorted()
         guard validated.count == cellCount, missing.isEmpty else {
             let detail = (failures.prefix(8) + missing.prefix(8).map { "missing \($0)" }).joined(separator: "; ")
-            throw NativeFoundationModelError.invalidSuggestedActions(
+            throw AIServiceError.invalidSuggestedActions(
                 "Decision matrix contains \(validated.count)/\(cellCount) eligible cells. \(detail)"
             )
         }
@@ -250,7 +250,7 @@ enum NativeDecisionMatrixContract {
         }
 
         guard tailoredCount > 0 else {
-            throw NativeFoundationModelError.invalidSuggestedActions(
+            throw AIServiceError.invalidSuggestedActions(
                 "The selected provider returned no usable AI tailoring for the legal decision matrix."
             )
         }

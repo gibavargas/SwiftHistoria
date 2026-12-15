@@ -1,9 +1,9 @@
 import Foundation
 
-/// Prompt builders shared by every AI route. Extracted from the retired
-/// Apple Foundation Models service; NativeExternalAIService consumes these through
-/// its `promptHarness` facade. Pure string assembly only — no transport,
-/// no sessions, no model types.
+/// Prompt builders shared by every selectable AI route. Consumed by
+/// `AICompletionClient` and provider adapters (`NativeNVIDIAService`,
+/// `NativeOpenRouterService`). Pure string assembly only — no transport,
+/// no sessions, no provider-specific types.
 extension NativePromptHarness {
     static func isValidNativeSuggestion(_ suggestion: NativeSuggestedAction) -> Bool {
         hasConcreteFoundationText(suggestion.title, minimumWords: 2) &&

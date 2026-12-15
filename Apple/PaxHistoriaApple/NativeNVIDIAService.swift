@@ -10,64 +10,13 @@ import Foundation
 /// rate limiting, timeouts, and coordination failures on the NVIDIA NIM free tier.
 ///
 /// Prompt construction, decoding, validation, retry, and telemetry stay shared
-/// with the other external providers through `NativeExternalAIService`.
+/// with the other external providers through `AICompletionClient`.
 @MainActor
-class NativeNVIDIAService: NativeExternalAIService {
+class NativeNVIDIAService: AICompletionClient {
     static let modelIdentifier = "minimaxai/minimax-m3.1-flash"
 
-    private var nvidiaModelLanes: [ZAIModelLane] = [
-        ZAIModelLane(
-            name: "minimaxai/minimax-m3.1-flash",
-            displayName: "MiniMax-M3.1-Flash",
-            maxConcurrent: 2
-        ),
-        ZAIModelLane(
-            name: "moonshotai/kimi-k2.6",
-            displayName: "Kimi-K2.6",
-            maxConcurrent: 2
-        ),
-        ZAIModelLane(
-            name: "deepseek-ai/deepseek-v4-flash-0731",
-            displayName: "DeepSeek-V4-Flash-0731",
-            maxConcurrent: 2
-        )
-    ]
-
-    override var modelLanes: [ZAIModelLane] {
-        get { nvidiaModelLanes }
-        set { nvidiaModelLanes = newValue }
-    }
-
-    override var apiKey: String {
-        NativeSecretStore.string(forKey: "NVIDIA_API_KEY", defaults: defaults) ?? ""
-    }
-
-    override var useCodingEndpoint: Bool {
-        false
-    }
-
-    override var apiEndpoint: URL {
-        URL(string: "https://integrate.api.nvidia.com/v1/chat/completions")!
-    }
-
-    override var includesThinkingField: Bool {
-        false
-    }
-
-    override var includesMaxTokensField: Bool {
-        true
-    }
-
-    override var rateLimiter: NativeRateLimiter {
-        .nvidia
-    }
-
-    override var providerDisplayName: String {
-        "NVIDIA NIM"
-    }
-
-    override var routeDisplayName: String {
-        "NVIDIA Inference API"
+    init(defaults: UserDefaults = .standard) {
+        super.init(config: .nvidia, defaults: defaults)
     }
 
     // MARK: - Call 1: Single-Call Decision Matrix
@@ -118,7 +67,7 @@ class NativeNVIDIAService: NativeExternalAIService {
             }
         }
 
-        throw NativeFoundationModelError.invalidSuggestedActions(
+        throw AIServiceError.invalidSuggestedActions(
             "NVIDIA NIM could not produce a valid 5×5 decision matrix after repair. \(lastFailure)"
         )
     }

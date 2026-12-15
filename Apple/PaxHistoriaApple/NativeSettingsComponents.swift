@@ -694,7 +694,7 @@ struct NativeStatusChip: View {
 func nativeFormatAvailability(_ value: String) -> String {
     switch value {
     case "apple-intelligence-not-enabled": "Apple Intelligence off"
-    case "apple-foundation-error": "AI route paused"
+    case "ai-provider-error", "apple-foundation-error": "AI route paused"
     case "available": "AI route ready"
     case "model-not-ready": "Model not ready"
     case "not-checked": "Not checked"

@@ -1927,28 +1927,24 @@ struct NativeAIReadiness: Codable, Hashable {
     }
 
     private static func failureAvailability(for error: Error) -> String {
-        guard let foundationError = error as? NativeFoundationModelError else {
+        guard let serviceError = error as? AIServiceError else {
             return "ai-provider-error"
         }
 
-        switch foundationError {
-        case .unsupportedOS:
-            return "unsupported-os"
+        switch serviceError {
         case let .modelUnavailable(reason):
             return availabilityCode(for: reason)
         case .generationFailed, .invalidGeneratedTurn, .invalidSuggestedActions:
-            return "apple-foundation-error"
+            return "ai-provider-error"
         }
     }
 
     private static func recoverySuggestion(for error: Error) -> String {
-        guard let foundationError = error as? NativeFoundationModelError else {
+        guard let serviceError = error as? AIServiceError else {
             return "The selected AI provider did not complete this request. The game kept the current turn unchanged; add manual civic proposals, verify the active provider, and retry."
         }
 
-        switch foundationError {
-        case .unsupportedOS:
-            return "Run SwiftHistoria on an OS that exposes FoundationModels. The current campaign remains editable, but AI turns are paused."
+        switch serviceError {
         case .modelUnavailable:
             return "Verify the selected AI provider in Settings and wait for the route to become available. Manual civic proposals remain available."
         case .generationFailed, .invalidGeneratedTurn, .invalidSuggestedActions:
@@ -1956,20 +1952,12 @@ struct NativeAIReadiness: Codable, Hashable {
         }
     }
 
-    private static func availabilityCode(for reason: String) -> String {
-        let normalized = reason.lowercased()
-        if normalized.contains("appleintelligencenotenabled") ||
-            normalized.contains("not enabled")
-        {
-            return "apple-intelligence-not-enabled"
-        }
-
-        return "model-not-ready"
+    private static func availabilityCode(for _: String) -> String {
+        "model-not-ready"
     }
 }
 
-enum NativeFoundationModelError: LocalizedError {
-    case unsupportedOS
+enum AIServiceError: LocalizedError {
     case modelUnavailable(String)
     case generationFailed(String)
     case invalidGeneratedTurn(String)
@@ -1977,8 +1965,6 @@ enum NativeFoundationModelError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unsupportedOS:
-            "This OS does not expose the FoundationModels framework required by the native game."
         case let .modelUnavailable(reason):
             "Selected AI provider is unavailable: \(reason)."
         case let .generationFailed(reason):

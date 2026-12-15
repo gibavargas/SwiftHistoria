@@ -36,7 +36,7 @@ enum NativeTemperaturePolicy {
     /// Diplomacy prose.
     static let diplomacy: Double = 0.7
 
-    /// Sliced event lanes ladder (attempt 1, 2, 3) shared by ZAI-based routes.
+    /// Batched event lanes ladder (attempt 1, 2, 3) shared by OpenAI-compatible routes.
     static let eventLaneLadder: [Double] = [0.85, 0.65, 0.4]
 
     /// Turn-summary generation.

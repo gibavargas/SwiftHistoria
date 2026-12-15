@@ -79,10 +79,6 @@ final class NativeCampaignStore: ObservableObject {
         return (dyn.sessionPromptTokens, dyn.sessionCompletionTokens, dyn.sessionTotalTokens)
     }
 
-    var tokenBudgetWarning: Bool {
-        (aiService as? DynamicAIService)?.tokenBudgetWarning ?? false
-    }
-
     private nonisolated static func reduceTurn(_ input: NativeTurnReductionInput) throws -> NativeTurnReductionResult {
         var validated = try NativeGameEngine.validated(input.generated, state: input.state, months: input.months)
         let priorAIStates = input.state.aiCountryStates
