@@ -132,13 +132,13 @@ private struct NativePlannedOrdersPanel: View {
             HStack {
                 Text("Queued decisions")
                     .font(NativeTypography.sectionTitle())
-                    .foregroundStyle(Color.iceBlue)
+                    .foregroundStyle(NativeWarRoomTheme.parchment)
                 Spacer()
                 if let state = store.state {
                     let remaining = max(0, state.administrativeCapacity - queuedCapacity)
                     Text("\(queuedCapacity) queued · \(remaining) remaining")
                         .font(.system(.caption2, design: .monospaced).weight(.bold))
-                        .foregroundStyle(remaining > 0 ? Color.neonTeal : Color.softRed)
+                        .foregroundStyle(remaining > 0 ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
                 }
             }
 

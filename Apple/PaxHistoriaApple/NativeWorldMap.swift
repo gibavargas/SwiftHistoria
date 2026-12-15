@@ -19,10 +19,10 @@ struct SectorAnnotationBadge: View {
 
     private var color: Color {
         switch sector.relation {
-        case .player: Color.glowingCyan
-        case .ally: Color.neonTeal
-        case .neutral: Color.alertGold
-        case .rival: Color.softRed
+        case .player: NativeWarRoomTheme.brass
+        case .ally: NativeWarRoomTheme.fieldGreen
+        case .neutral: NativeWarRoomTheme.alertAmber
+        case .rival: NativeWarRoomTheme.threatRed
         }
     }
 
@@ -44,7 +44,7 @@ struct SectorAnnotationBadge: View {
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 3)
-            .background(Color.deepSlate.opacity(0.85))
+            .background(NativeWarRoomTheme.graphite.opacity(0.85))
             .clipShape(Capsule())
             .overlay {
                 Capsule()
@@ -52,7 +52,7 @@ struct SectorAnnotationBadge: View {
             }
         }
         .padding(6)
-        .glassmorphicCard(borderColor: color.opacity(0.2), cornerRadius: 8)
+        .warRoomCard(borderColor: color.opacity(0.2), cornerRadius: 8)
         .shadow(color: color.opacity(0.15), radius: 6, x: 0, y: 3)
     }
 }
@@ -393,10 +393,10 @@ struct NativeWorldMap: View {
 
     private func relationColor(_ relation: SectorRelation) -> Color {
         switch relation {
-        case .player: Color.glowingCyan
-        case .ally: Color.neonTeal
-        case .neutral: Color.alertGold
-        case .rival: Color.softRed
+        case .player: NativeWarRoomTheme.brass
+        case .ally: NativeWarRoomTheme.fieldGreen
+        case .neutral: NativeWarRoomTheme.alertAmber
+        case .rival: NativeWarRoomTheme.threatRed
         }
     }
 
@@ -431,7 +431,7 @@ struct NativeWorldMap: View {
 
     private func drawNuclearHazardStripes(context: GraphicsContext, path: Path) {
         var context = context
-        context.fill(path, with: .color(Color.alertGold.opacity(0.45)))
+        context.fill(path, with: .color(NativeWarRoomTheme.alertAmber.opacity(0.45)))
         context.clip(to: path)
 
         let bounds = path.boundingRect
@@ -481,7 +481,7 @@ struct NativeWorldMap: View {
 
     private func drawStabilizationOverlay(context: GraphicsContext, path: Path) {
         var context = context
-        context.fill(path, with: .color(Color.neonTeal.opacity(0.18)))
+        context.fill(path, with: .color(NativeWarRoomTheme.fieldGreen.opacity(0.18)))
         context.clip(to: path)
 
         let bounds = path.boundingRect
@@ -491,7 +491,7 @@ struct NativeWorldMap: View {
             linePath.move(to: CGPoint(x: bounds.minX, y: y))
             linePath.addLine(to: CGPoint(x: bounds.maxX, y: y))
         }
-        context.stroke(linePath, with: .color(Color.neonTeal.opacity(0.45)), lineWidth: 1.5 / zoomScale)
+        context.stroke(linePath, with: .color(NativeWarRoomTheme.fieldGreen.opacity(0.45)), lineWidth: 1.5 / zoomScale)
     }
 
     private func drawDotGrid(context: GraphicsContext, path: Path, color: Color) {
@@ -512,7 +512,7 @@ struct NativeWorldMap: View {
 
     private func drawRivalHashedLines(context: GraphicsContext, path: Path, color: Color) {
         var context = context
-        context.fill(path, with: .color(Color.softRed.opacity(0.10)))
+        context.fill(path, with: .color(NativeWarRoomTheme.threatRed.opacity(0.10)))
         context.clip(to: path)
         let bounds = path.boundingRect
         let spacing: CGFloat = 14 / zoomScale
@@ -530,15 +530,15 @@ struct NativeWorldMap: View {
     private func conflictColor(_ conflict: NativeRegionConflictState) -> Color {
         switch conflict.mode {
         case .contestedBorder:
-            Color.alertGold
+            NativeWarRoomTheme.alertAmber
         case .conventionalOccupation:
-            Color.softRed
+            NativeWarRoomTheme.threatRed
         case .guerrillaControl:
             Color.orange
         case .nuclearFallout:
-            Color.alertGold
+            NativeWarRoomTheme.alertAmber
         case .stabilization:
-            Color.neonTeal
+            NativeWarRoomTheme.fieldGreen
         }
     }
 
@@ -615,7 +615,7 @@ struct NativeWorldMap: View {
         let relationStanceColor = relationColor(relation)
         let conflictLayerColor = conflict.map(conflictColor) ?? relationStanceColor.opacity(0.75)
         let strategyLayerColor = strategicRegionIDs.contains(reg.id)
-            ? Color.glowingCyan
+            ? NativeWarRoomTheme.brass
             : relationStanceColor.opacity(0.45)
         let economyLayerColor = economyColor(for: state.economicLedgers[occupierCode])
         let falloutLayerColor = state.nuclearFalloutRegions.contains(reg.id) || conflict?.mode == .nuclearFallout
@@ -701,14 +701,14 @@ struct NativeWorldMap: View {
         } else if selectedLayer == .relations {
             switch relation {
             case .ally:
-                context.fill(path, with: .color(Color.neonTeal.opacity(0.32)))
+                context.fill(path, with: .color(NativeWarRoomTheme.fieldGreen.opacity(0.32)))
                 drawDotGrid(context: context, path: path, color: NativeWarRoomTheme.graphite.opacity(0.22))
             case .rival:
-                drawRivalHashedLines(context: context, path: path, color: Color.softRed.opacity(0.42))
+                drawRivalHashedLines(context: context, path: path, color: NativeWarRoomTheme.threatRed.opacity(0.42))
             case .neutral:
                 context.fill(path, with: .color(Color(hex: "#b9a97d").opacity(0.36)))
             case .player:
-                context.fill(path, with: .color(Color.glowingCyan.opacity(0.52)))
+                context.fill(path, with: .color(NativeWarRoomTheme.brass.opacity(0.52)))
             }
         } else {
             context.fill(path, with: .color(stanceColor.opacity(fillOpacity)))
@@ -716,12 +716,12 @@ struct NativeWorldMap: View {
 
         // Draw economic growth highlight
         if hasHighGrowth {
-            let glowColor = Color.neonTeal.opacity(0.4)
+            let glowColor = NativeWarRoomTheme.fieldGreen.opacity(0.4)
             context.stroke(path, with: .color(glowColor), lineWidth: 4.0 / zoomScale)
         }
 
         if isPlayerCountry || isSelectedCountry {
-            let strokeColor = isPlayerCountry ? Color.glowingCyan : stanceColor
+            let strokeColor = isPlayerCountry ? NativeWarRoomTheme.brass : stanceColor
             let dashStyle = StrokeStyle(
                 lineWidth: 2.0 / zoomScale,
                 lineCap: .round,
@@ -838,7 +838,7 @@ struct NativeWorldMap: View {
                 route.addLine(to: CGPoint(x: target.center.x * scaleX, y: target.center.y * scaleY))
                 context.stroke(
                     route,
-                    with: .color(Color.glowingCyan.opacity(0.55)),
+                    with: .color(NativeWarRoomTheme.brass.opacity(0.55)),
                     style: StrokeStyle(lineWidth: 1.2 / zoomScale, dash: [4, 3].map { $0 / zoomScale }, dashPhase: animationPhase / zoomScale)
                 )
             }
@@ -852,9 +852,9 @@ struct NativeWorldMap: View {
         let radius = max(6, min(13, CGFloat(totalStrength) / 7)) / zoomScale
         let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
         let isPlayer = armies.contains { $0.countryCode == state.country.code }
-        let color = isPlayer ? Color.glowingCyan : Color.softRed
+        let color = isPlayer ? NativeWarRoomTheme.brass : NativeWarRoomTheme.threatRed
 
-        context.fill(Path(ellipseIn: rect), with: .color(Color.deepSlate.opacity(0.88)))
+        context.fill(Path(ellipseIn: rect), with: .color(NativeWarRoomTheme.graphite.opacity(0.88)))
         context.stroke(Path(ellipseIn: rect), with: .color(color.opacity(0.92)), lineWidth: 1.6 / zoomScale)
 
         let label = Text(String(owner.prefix(3)).uppercased())
@@ -868,12 +868,12 @@ struct NativeWorldMap: View {
         let size = CGFloat(9 + maxLevel) / zoomScale
         let rect = CGRect(x: center.x - size / 2, y: center.y - size / 2, width: size, height: size)
         let path = Path(roundedRect: rect, cornerRadius: 2 / zoomScale)
-        context.fill(path, with: .color(Color.deepSlate.opacity(0.85)))
-        context.stroke(path, with: .color(Color.alertGold.opacity(0.9)), lineWidth: 1.4 / zoomScale)
+        context.fill(path, with: .color(NativeWarRoomTheme.graphite.opacity(0.85)))
+        context.stroke(path, with: .color(NativeWarRoomTheme.alertAmber.opacity(0.9)), lineWidth: 1.4 / zoomScale)
 
         let label = Text("\(buildings.count)")
             .font(.system(size: 6 / zoomScale, weight: .black, design: .monospaced))
-            .foregroundColor(Color.alertGold)
+            .foregroundColor(NativeWarRoomTheme.alertAmber)
         context.draw(label, at: center, anchor: .center)
     }
 
@@ -1155,7 +1155,7 @@ struct NativeWorldMap: View {
             let isMilitaryConflict = conflict?.mode == .contestedBorder || conflict?.mode == .conventionalOccupation
 
             if isOccupied || isMilitaryConflict {
-                let armyColor = occupierCode == state.country.code ? Color.glowingCyan : Color.softRed
+                let armyColor = occupierCode == state.country.code ? NativeWarRoomTheme.brass : NativeWarRoomTheme.threatRed
                 let scale: CGFloat = (1.2 / zoomScale)
                 let armyPt = CGPoint(x: centerPt.x - 10 / zoomScale, y: centerPt.y + 4 / zoomScale)
 
@@ -1178,7 +1178,7 @@ struct NativeWorldMap: View {
             }
 
             if shouldDrawPolice, securityIndex > 10.0 {
-                let policeColor = securityIndex >= 50.0 ? Color.neonTeal : Color.alertGold
+                let policeColor = securityIndex >= 50.0 ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.alertAmber
                 let scale: CGFloat = (1.2 / zoomScale)
                 let policePt = CGPoint(x: centerPt.x + 10 / zoomScale, y: centerPt.y + 4 / zoomScale)
 
@@ -1268,21 +1268,21 @@ struct NativeWorldMap: View {
     private var legendOverlay: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
-                LegendItem(text: "PLAYER", color: Color.glowingCyan)
-                LegendItem(text: "ALLY", color: Color.neonTeal)
-                LegendItem(text: "NEUTRAL", color: Color.alertGold)
-                LegendItem(text: "RIVAL", color: Color.softRed)
+                LegendItem(text: "PLAYER", color: NativeWarRoomTheme.brass)
+                LegendItem(text: "ALLY", color: NativeWarRoomTheme.fieldGreen)
+                LegendItem(text: "NEUTRAL", color: NativeWarRoomTheme.alertAmber)
+                LegendItem(text: "RIVAL", color: NativeWarRoomTheme.threatRed)
             }
             HStack(spacing: 12) {
-                LegendItem(text: "OCCUPIED", color: Color.softRed)
+                LegendItem(text: "OCCUPIED", color: NativeWarRoomTheme.threatRed)
                 LegendItem(text: "INSURGENCY", color: Color.orange)
-                LegendItem(text: "NUCLEAR", color: Color.alertGold)
-                LegendItem(text: "STABILIZING", color: Color.neonTeal)
+                LegendItem(text: "NUCLEAR", color: NativeWarRoomTheme.alertAmber)
+                LegendItem(text: "STABILIZING", color: NativeWarRoomTheme.fieldGreen)
             }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color.deepSlate.opacity(0.85))
+        .background(NativeWarRoomTheme.graphite.opacity(0.85))
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .overlay {
             RoundedRectangle(cornerRadius: 6)
@@ -1601,8 +1601,8 @@ struct NativeWorldMap: View {
                             Image(systemName: "plus")
                                 .font(.system(size: 14, weight: .bold))
                                 .frame(width: 32, height: 32)
-                                .background(Color.deepSlate.opacity(0.85))
-                                .foregroundStyle(Color.iceBlue)
+                                .background(NativeWarRoomTheme.graphite.opacity(0.85))
+                                .foregroundStyle(NativeWarRoomTheme.parchment)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.15), lineWidth: 1))
                         }
@@ -1624,8 +1624,8 @@ struct NativeWorldMap: View {
                             Image(systemName: "minus")
                                 .font(.system(size: 14, weight: .bold))
                                 .frame(width: 32, height: 32)
-                                .background(Color.deepSlate.opacity(0.85))
-                                .foregroundStyle(Color.iceBlue)
+                                .background(NativeWarRoomTheme.graphite.opacity(0.85))
+                                .foregroundStyle(NativeWarRoomTheme.parchment)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.15), lineWidth: 1))
                         }
@@ -1642,15 +1642,15 @@ struct NativeWorldMap: View {
                             Image(systemName: "arrow.counterclockwise")
                                 .font(.system(size: 12, weight: .bold))
                                 .frame(width: 32, height: 32)
-                                .background(Color.deepSlate.opacity(0.85))
-                                .foregroundStyle(Color.iceBlue)
+                                .background(NativeWarRoomTheme.graphite.opacity(0.85))
+                                .foregroundStyle(NativeWarRoomTheme.parchment)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.15), lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                     }
                     .padding(8)
-                    .background(Color.deepSlate.opacity(0.4).blur(radius: 0.5))
+                    .background(NativeWarRoomTheme.graphite.opacity(0.4).blur(radius: 0.5))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.1), lineWidth: 1))
                     .padding(16)
@@ -1734,7 +1734,7 @@ struct StrategicMapGrid: View {
                 grid.move(to: CGPoint(x: 0, y: y))
                 grid.addLine(to: CGPoint(x: size.width, y: y))
             }
-            context.stroke(grid, with: .color(Color.iceBlue.opacity(0.06)), lineWidth: 0.75)
+            context.stroke(grid, with: .color(NativeWarRoomTheme.parchment.opacity(0.06)), lineWidth: 0.75)
 
             // Focus area marker / crosshairs
             let focus = CGPoint(x: size.width * 0.52, y: size.height * 0.45)
@@ -1744,7 +1744,7 @@ struct StrategicMapGrid: View {
             crosshair.addLine(to: CGPoint(x: focus.x + crosshairSize, y: focus.y))
             crosshair.move(to: CGPoint(x: focus.x, y: focus.y - crosshairSize))
             crosshair.addLine(to: CGPoint(x: focus.x, y: focus.y + crosshairSize))
-            context.stroke(crosshair, with: .color(Color.glowingCyan.opacity(0.35)), lineWidth: 1.25)
+            context.stroke(crosshair, with: .color(NativeWarRoomTheme.brass.opacity(0.35)), lineWidth: 1.25)
 
             // Corner brackets
             let margin: CGFloat = 8
@@ -1771,7 +1771,7 @@ struct StrategicMapGrid: View {
             brackets.addLine(to: CGPoint(x: size.width - margin, y: size.height - margin))
             brackets.addLine(to: CGPoint(x: size.width - margin, y: size.height - margin - bracketLength))
 
-            context.stroke(brackets, with: .color(Color.iceBlue.opacity(0.25)), lineWidth: 1.25)
+            context.stroke(brackets, with: .color(NativeWarRoomTheme.parchment.opacity(0.25)), lineWidth: 1.25)
 
             // Pulsing target circles
             let baseScales = [0.12, 0.22, 0.34]
@@ -1785,12 +1785,12 @@ struct StrategicMapGrid: View {
                     height: radius * 2
                 )
                 let baseOpacity = 0.18 - (animatedScale * 0.22)
-                context.stroke(Path(ellipseIn: rect), with: .color(Color.glowingCyan.opacity(max(0.02, baseOpacity))), lineWidth: 1)
+                context.stroke(Path(ellipseIn: rect), with: .color(NativeWarRoomTheme.brass.opacity(max(0.02, baseOpacity))), lineWidth: 1)
             }
         }
         .background(
             LinearGradient(
-                colors: [Color.glowingCyan.opacity(0.04), Color.clear, Color.iceBlue.opacity(0.04)],
+                colors: [NativeWarRoomTheme.brass.opacity(0.04), Color.clear, NativeWarRoomTheme.parchment.opacity(0.04)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -2050,7 +2050,7 @@ struct RegionDetailsCard: View {
                             .frame(maxWidth: .infinity, minHeight: 34)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(action.category == .military ? Color.softRed.opacity(0.85) : Color.glowingCyan.opacity(0.8))
+                        .tint(action.category == .military ? NativeWarRoomTheme.threatRed.opacity(0.85) : NativeWarRoomTheme.brass.opacity(0.8))
                         .disabled(state.administrativeCapacity < action.cost)
                         .accessibilityIdentifier("native-region-action-\(action.id)")
                     }

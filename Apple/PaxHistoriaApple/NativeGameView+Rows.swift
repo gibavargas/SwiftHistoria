@@ -8,13 +8,13 @@ struct SuggestedActionRow: View {
     private var urgencyColors: (bg: Color, border: Color, text: Color) {
         switch suggestion.urgency.lowercased() {
         case "immediate":
-            (Color.softRed.opacity(0.12), Color.softRed.opacity(0.4), Color.softRed)
+            (NativeWarRoomTheme.threatRed.opacity(0.12), NativeWarRoomTheme.threatRed.opacity(0.4), NativeWarRoomTheme.threatRed)
         case "soon":
-            (Color.alertGold.opacity(0.12), Color.alertGold.opacity(0.4), Color.alertGold)
+            (NativeWarRoomTheme.alertAmber.opacity(0.12), NativeWarRoomTheme.alertAmber.opacity(0.4), NativeWarRoomTheme.alertAmber)
         case "opportunistic":
-            (Color.neonTeal.opacity(0.12), Color.neonTeal.opacity(0.4), Color.neonTeal)
+            (NativeWarRoomTheme.fieldGreen.opacity(0.12), NativeWarRoomTheme.fieldGreen.opacity(0.4), NativeWarRoomTheme.fieldGreen)
         default:
-            (Color.iceBlue.opacity(0.12), Color.iceBlue.opacity(0.4), Color.iceBlue)
+            (NativeWarRoomTheme.parchment.opacity(0.12), NativeWarRoomTheme.parchment.opacity(0.4), NativeWarRoomTheme.parchment)
         }
     }
 
@@ -73,7 +73,7 @@ struct SuggestedActionRow: View {
             }
         }
         .padding(14)
-        .glassmorphicCard(borderColor: .white.opacity(0.08), cornerRadius: 12)
+        .warRoomCard(borderColor: .white.opacity(0.08), cornerRadius: 12)
     }
 }
 

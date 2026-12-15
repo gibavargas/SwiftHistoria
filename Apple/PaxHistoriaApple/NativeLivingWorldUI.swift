@@ -692,7 +692,6 @@ struct LivingWorldGameView: View {
                     session.pause()
                     session.persistNow()
                     onExit?()
-                    NotificationCenter.default.post(name: Notification.Name("LivingWorldDidRequestExit"), object: nil)
                     dismiss()
                 } label: {
                     HStack(spacing: 4) {
@@ -976,7 +975,7 @@ struct LivingWorldGameView: View {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
+        .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
         .confirmationDialog("Declare war on whom?", isPresented: $showWarPicker, titleVisibility: .visible) {
             ForEach(warTargets, id: \.self) { target in
                 let name = session.world.countries[target]?.name ?? target
@@ -1078,7 +1077,7 @@ struct LivingWorldGameView: View {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.22), cornerRadius: 10)
+        .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.22), cornerRadius: 10)
     }
 
     // MARK: World Market Ledger Card
@@ -1188,7 +1187,7 @@ struct LivingWorldGameView: View {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
+        .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
     }
 
     // MARK: Powers & Active Wars Cards
@@ -1305,7 +1304,7 @@ struct LivingWorldGameView: View {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
+        .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
     }
 
     private var powersLeaderboardCard: some View {
@@ -1405,7 +1404,7 @@ struct LivingWorldGameView: View {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
+        .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
     }
 
     // MARK: Chronicle Dispatches Card
@@ -1462,7 +1461,7 @@ struct LivingWorldGameView: View {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
+        .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
     }
 
     // MARK: Telemetry Helpers

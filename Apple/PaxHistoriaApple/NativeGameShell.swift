@@ -618,7 +618,7 @@ struct NativeGameShell: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 16))
-                            .foregroundStyle(Color.softRed)
+                            .foregroundStyle(NativeWarRoomTheme.threatRed)
                     }
                     .buttonStyle(.plain)
                     .help("Cancel turn")

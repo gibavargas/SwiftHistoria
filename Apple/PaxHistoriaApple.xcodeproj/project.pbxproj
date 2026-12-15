@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		002CD4FFBBDC30D049551BD0 /* NativeGameView+Overlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A485366A3A14D42F508174 /* NativeGameView+Overlays.swift */; };
-		0B07CB2A56CB4FAF0FD9FF09 /* NativeTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */; };
 		167FDAF23DD3C785B6F0BFE9 /* NativeRateLimiter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AEB0653EC506C7D7FFEEA99 /* NativeRateLimiter.swift */; };
 		EC39CAE6FDAA7E8248BA20AC /* NativeLivingWorldUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669E2ED2BA7D848C143706A3 /* NativeLivingWorldUI.swift */; };
 		6B6BA0AA4E7B717A58AC3844 /* NativeLivingWorldSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E96A11D61BA5FF4845CF3F /* NativeLivingWorldSession.swift */; };
@@ -147,7 +146,6 @@
 		F1000000000000000000010E /* NativeOrdersComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000010F /* NativeOrdersComponents.swift */; };
 		F10000000000000000000110 /* NativeSettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000112 /* NativeSettingsComponents.swift */; };
 		F10000000000000000000111 /* NativeSettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000112 /* NativeSettingsComponents.swift */; };
-		F10000000000000000000113 /* NativeTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */; };
 		F10000000000000000000114 /* NativeQuickActionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801F3CC5E4D679F95A9F6655 /* NativeQuickActionCatalog.swift */; };
 		F10000000000000000000115 /* NativeContextualHelp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC8B106F3AAF4695E690D56 /* NativeContextualHelp.swift */; };
 		F10000000000000000000117 /* NativeOpenRouterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D4ED6FF0D39E813542C2098 /* NativeOpenRouterService.swift */; };
@@ -162,6 +160,8 @@
 		62B7629B10D4E7DD0A7C793F /* AIResponseParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */; };
 		96FBEA79918C32AA1A195AC1 /* AICompletionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */; };
 		2D2415906F09DF81853D6C9D /* AICompletionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */; };
+		6B456F40C2027A29292E9650 /* WarRoomTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */; };
+		27FAF124182083A2DD49D29C /* WarRoomTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -245,7 +245,6 @@
 		C9EBDA7461737048C116036D /* NativeCrisisBanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeCrisisBanner.swift; sourceTree = "<group>"; };
 		CE229A5C669A93DC05CC7EB0 /* DynamicAIService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DynamicAIService.swift; sourceTree = "<group>"; };
 		D10000000000000000000001 /* NativeNVIDIAService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeNVIDIAService.swift; sourceTree = "<group>"; };
-		D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeTypography.swift; sourceTree = "<group>"; };
 		DBFC0EE9C0379ADC45E2C8CE /* NativeCampaignStore+Persistence.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeCampaignStore+Persistence.swift"; sourceTree = "<group>"; };
 		E10000000000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E10C45C422245811A0A8CC43 /* NativeGameEngine+Dice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeGameEngine+Dice.swift"; sourceTree = "<group>"; };
@@ -261,6 +260,7 @@
 		F9D8E1281BE6B0690ED7B2B8 /* AITokenUsageTracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AITokenUsageTracker.swift; sourceTree = "<group>"; };
 		9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIResponseParser.swift; sourceTree = "<group>"; };
 		0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AICompletionClient.swift; sourceTree = "<group>"; };
+		20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WarRoomTheme.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -339,7 +339,6 @@
 				A10000000000000000000015 /* NativeStrategyContextDatabase.swift */,
 				A1000000000000000000009A /* NativeWorldEconomicsPanel.swift */,
 				A1000000000000000000009E /* GeopoliticalMapData.swift */,
-				D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */,
 				801F3CC5E4D679F95A9F6655 /* NativeQuickActionCatalog.swift */,
 				2DC8B106F3AAF4695E690D56 /* NativeContextualHelp.swift */,
 				D10000000000000000000001 /* NativeNVIDIAService.swift */,
@@ -374,6 +373,7 @@
 				F9D8E1281BE6B0690ED7B2B8 /* AITokenUsageTracker.swift */,
 				9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */,
 				0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */,
+				20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */,
 			);
 			path = PaxHistoriaApple;
 			sourceTree = "<group>";
@@ -622,7 +622,6 @@
 				A10000000000000000000046 /* NativeStrategyContextDatabase.swift in Sources */,
 				A1000000000000000000009B /* NativeWorldEconomicsPanel.swift in Sources */,
 				A1000000000000000000009D /* GeopoliticalMapData.swift in Sources */,
-				0B07CB2A56CB4FAF0FD9FF09 /* NativeTypography.swift in Sources */,
 				C711A78BB26E09BF714C9188 /* NativeQuickActionCatalog.swift in Sources */,
 				4B313FCE5D69F69D12ADCA4D /* NativeContextualHelp.swift in Sources */,
 				D10000000000000000000002 /* NativeNVIDIAService.swift in Sources */,
@@ -657,6 +656,7 @@
 				B2EE3D29B62FD157B7DB3A71 /* AITokenUsageTracker.swift in Sources */,
 				AD671843FA1E2075C7418B54 /* AIResponseParser.swift in Sources */,
 				96FBEA79918C32AA1A195AC1 /* AICompletionClient.swift in Sources */,
+				6B456F40C2027A29292E9650 /* WarRoomTheme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -687,7 +687,6 @@
 				A10000000000000000000047 /* NativeStrategyContextDatabase.swift in Sources */,
 				A1000000000000000000009C /* NativeWorldEconomicsPanel.swift in Sources */,
 				A1000000000000000000009F /* GeopoliticalMapData.swift in Sources */,
-				F10000000000000000000113 /* NativeTypography.swift in Sources */,
 				F10000000000000000000114 /* NativeQuickActionCatalog.swift in Sources */,
 				F10000000000000000000115 /* NativeContextualHelp.swift in Sources */,
 				D10000000000000000000003 /* NativeNVIDIAService.swift in Sources */,
@@ -722,6 +721,7 @@
 				2B6CD39E33AFEE76983912F9 /* AITokenUsageTracker.swift in Sources */,
 				62B7629B10D4E7DD0A7C793F /* AIResponseParser.swift in Sources */,
 				2D2415906F09DF81853D6C9D /* AICompletionClient.swift in Sources */,
+				27FAF124182083A2DD49D29C /* WarRoomTheme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

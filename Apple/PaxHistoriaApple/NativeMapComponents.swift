@@ -360,7 +360,7 @@ struct NativeTimelineFooter: View {
         HStack(spacing: compact ? 8 : 16) {
             Text("TIMELINE")
                 .font(.system(.caption, design: .monospaced).weight(.bold))
-                .foregroundStyle(Color.glowingCyan)
+                .foregroundStyle(NativeWarRoomTheme.brass)
                 .fixedSize(horizontal: true, vertical: false)
 
             NativeAdaptiveYearRail(
@@ -424,10 +424,10 @@ private struct NativeAdaptiveYearRail: View {
                             VStack(spacing: 1) {
                                 Text(String(year))
                                     .font(.system(size: isCurrent ? 11 : 10, design: .monospaced).weight(.bold))
-                                    .foregroundStyle(isCurrent ? Color.glowingCyan : .secondary)
+                                    .foregroundStyle(isCurrent ? NativeWarRoomTheme.brass : .secondary)
                                 Text(dateLabel(for: i))
                                     .font(.system(size: isCurrent ? 8 : 7, design: .monospaced).weight(.semibold))
-                                    .foregroundStyle(isCurrent ? Color.glowingCyan.opacity(0.9) : .secondary.opacity(0.72))
+                                    .foregroundStyle(isCurrent ? NativeWarRoomTheme.brass.opacity(0.9) : .secondary.opacity(0.72))
                             }
                             .lineLimit(1)
                             .minimumScaleFactor(0.72)
@@ -437,9 +437,9 @@ private struct NativeAdaptiveYearRail: View {
                                 .font(.system(size: 10, design: .monospaced).weight(.bold))
                         }
                         Circle()
-                            .fill(isCurrent ? Color.glowingCyan : Color.white.opacity(0.2))
+                            .fill(isCurrent ? NativeWarRoomTheme.brass : Color.white.opacity(0.2))
                             .frame(width: isCurrent ? 7 : 4, height: isCurrent ? 7 : 4)
-                            .shadow(color: isCurrent ? Color.glowingCyan.opacity(0.75) : .clear, radius: 4)
+                            .shadow(color: isCurrent ? NativeWarRoomTheme.brass.opacity(0.75) : .clear, radius: 4)
                     }
                     .frame(width: minimumLabelSpacing)
                     .position(x: x, y: 21)
@@ -457,35 +457,35 @@ struct NativeMapHUD: View {
 
     private var stabilityTint: Color {
         if state.stability >= 70 {
-            return Color.neonTeal
+            return NativeWarRoomTheme.fieldGreen
         }
         if state.stability >= 40 {
-            return Color.alertGold
+            return NativeWarRoomTheme.alertAmber
         }
-        return Color.softRed
+        return NativeWarRoomTheme.threatRed
     }
 
     private var tensionTint: Color {
         if state.worldTension >= 70 {
-            return Color.softRed
+            return NativeWarRoomTheme.threatRed
         }
         if state.worldTension >= 45 {
-            return Color.alertGold
+            return NativeWarRoomTheme.alertAmber
         }
-        return Color.neonTeal
+        return NativeWarRoomTheme.fieldGreen
     }
 
     private var aiTint: Color {
-        state.aiReadiness.ok ? Color.glowingCyan : Color.softRed
+        state.aiReadiness.ok ? NativeWarRoomTheme.brass : NativeWarRoomTheme.threatRed
     }
 
     var body: some View {
         let gdp = Native2010WorldModel.gdpMetric(for: state)
         let ledger = state.economicLedger
-        let budgetTint = ledger.budgetBalancePercentGDP >= -3 ? Color.neonTeal : (ledger.budgetBalancePercentGDP >= -7 ? Color.alertGold : Color.softRed)
-        let debtTint = ledger.publicDebtPercentGDP <= 70 ? Color.neonTeal : (ledger.publicDebtPercentGDP <= 110 ? Color.alertGold : Color.softRed)
-        let inflationTint = ledger.inflationPercent <= 4 ? Color.neonTeal : (ledger.inflationPercent <= 8 ? Color.alertGold : Color.softRed)
-        let securityTint = ledger.securityIndex >= 60 ? Color.neonTeal : (ledger.securityIndex >= 35 ? Color.alertGold : Color.softRed)
+        let budgetTint = ledger.budgetBalancePercentGDP >= -3 ? NativeWarRoomTheme.fieldGreen : (ledger.budgetBalancePercentGDP >= -7 ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.threatRed)
+        let debtTint = ledger.publicDebtPercentGDP <= 70 ? NativeWarRoomTheme.fieldGreen : (ledger.publicDebtPercentGDP <= 110 ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.threatRed)
+        let inflationTint = ledger.inflationPercent <= 4 ? NativeWarRoomTheme.fieldGreen : (ledger.inflationPercent <= 8 ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.threatRed)
+        let securityTint = ledger.securityIndex >= 60 ? NativeWarRoomTheme.fieldGreen : (ledger.securityIndex >= 35 ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.threatRed)
 
         VStack(alignment: .leading, spacing: 10) {
             // Nation Header with Date
@@ -493,12 +493,12 @@ struct NativeMapHUD: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(state.country.name.uppercased())
                         .font(.system(.title3, design: .monospaced).weight(.black))
-                        .foregroundStyle(Color.glowingCyan)
+                        .foregroundStyle(NativeWarRoomTheme.brass)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Text("\(state.gameDate) · ROUND \(state.round)")
                         .font(.system(.caption2, design: .monospaced).weight(.semibold))
-                        .foregroundStyle(Color.iceBlue.opacity(0.7))
+                        .foregroundStyle(NativeWarRoomTheme.parchment.opacity(0.7))
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
@@ -532,19 +532,19 @@ struct NativeMapHUD: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     NativeStatusChip(text: "Capacity \(state.administrativeCapacity)/\(NativeCampaignStore.maximumAdministrativeCapacity)", systemImage: "sparkles", tintColor: nativeCapacityColor(for: state.administrativeCapacity))
-                    NativeStatusChip(text: "GDP \(gdp.value) (\(gdp.delta))", systemImage: "dollarsign.circle", tintColor: Color.neonTeal)
+                    NativeStatusChip(text: "GDP \(gdp.value) (\(gdp.delta))", systemImage: "dollarsign.circle", tintColor: NativeWarRoomTheme.fieldGreen)
                     NativeStatusChip(text: "Budget \(nativeFormatSignedPercent(ledger.budgetBalancePercentGDP))", systemImage: "banknote", tintColor: budgetTint)
                     NativeStatusChip(text: "Debt \(nativeFormatPercent(ledger.publicDebtPercentGDP))", systemImage: "creditcard", tintColor: debtTint)
                     NativeStatusChip(text: "Inflation \(nativeFormatPercent(ledger.inflationPercent))", systemImage: "chart.line.uptrend.xyaxis", tintColor: inflationTint)
                     NativeStatusChip(text: "Security \(String(format: "%.0f", ledger.securityIndex))", systemImage: "shield.lefthalf.filled", tintColor: securityTint)
-                    NativeStatusChip(text: "Fiscal \(ledger.fiscalSpaceIndex)/100", systemImage: "gauge.with.dots.needle.67percent", tintColor: Color.iceBlue)
+                    NativeStatusChip(text: "Fiscal \(ledger.fiscalSpaceIndex)/100", systemImage: "gauge.with.dots.needle.67percent", tintColor: NativeWarRoomTheme.parchment)
                 }
                 .padding(.vertical, 2)
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassmorphicCard(borderColor: .white.opacity(0.12), cornerRadius: 14)
+        .warRoomCard(borderColor: .white.opacity(0.12), cornerRadius: 14)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("native-map-hud")
     }
@@ -558,7 +558,7 @@ struct NativePostureIndicator: View {
     var invertColor: Bool = false
 
     private var effectiveTint: Color {
-        invertColor ? (value >= 70 ? Color.softRed : (value >= 45 ? Color.alertGold : Color.neonTeal)) : tint
+        invertColor ? (value >= 70 ? NativeWarRoomTheme.threatRed : (value >= 45 ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.fieldGreen)) : tint
     }
 
     var body: some View {
@@ -1002,7 +1002,7 @@ struct TurnTransitionOverlay: View {
                     }
                 }
                 .padding(14)
-                .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
+                .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
                 .frame(maxWidth: 480)
                 .padding(.horizontal, 20)
                 .accessibilityHidden(true)

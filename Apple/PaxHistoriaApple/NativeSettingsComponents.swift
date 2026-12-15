@@ -32,14 +32,14 @@ struct NativeSettingsPanel: View {
         NativePanel(accessibilityIdentifier: "native-settings-panel") {
             Label("Settings", systemImage: "slider.horizontal.3")
                 .font(NativeTypography.sectionTitle())
-                .foregroundStyle(Color.iceBlue)
+                .foregroundStyle(NativeWarRoomTheme.parchment)
                 .help("Adjust difficulty, language, and AI model settings.")
 
             if let state = store.state {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(state.country.name) · \(state.country.code) · ROUND \(state.round)")
                         .font(.system(.subheadline, design: .monospaced).weight(.semibold))
-                        .foregroundStyle(Color.glowingCyan)
+                        .foregroundStyle(NativeWarRoomTheme.brass)
                     Text(state.scenarioDescription)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -83,14 +83,14 @@ struct NativeSettingsPanel: View {
                         title: "Scenario",
                         detail: state.scenarioName,
                         systemImage: "map",
-                        tint: Color.alertGold
+                        tint: NativeWarRoomTheme.alertAmber
                     )
                 }
                 .accessibilityIdentifier("native-scenario-section")
                 NativeSaveSlotPicker(store: store)
                 NativeAIStatusPanel(readiness: state.aiReadiness, sessionTotalTokens: store.sessionTokenUsage.total)
 
-                NativeSettingsSection(title: "Quick actions", systemImage: "bolt.fill", tint: Color.alertGold) {
+                NativeSettingsSection(title: "Quick actions", systemImage: "bolt.fill", tint: NativeWarRoomTheme.alertAmber) {
                     Button {
                         Task { await store.checkAIStatus() }
                     } label: {
@@ -103,9 +103,9 @@ struct NativeSettingsPanel: View {
                     if state.gameMode == .ironman {
                         Label("Auto-save only (Iron Man)", systemImage: "lock.shield.fill")
                             .font(.system(.caption, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.softRed)
+                            .foregroundStyle(NativeWarRoomTheme.threatRed)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Color.softRed.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+                            .background(NativeWarRoomTheme.threatRed.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                     } else {
                         Button {
                             store.manualSaveCampaign()
@@ -114,7 +114,7 @@ struct NativeSettingsPanel: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Color.neonTeal.opacity(0.3))
+                        .tint(NativeWarRoomTheme.fieldGreen.opacity(0.3))
                         .accessibilityIdentifier("native-save-campaign")
                     }
                 }
@@ -125,12 +125,12 @@ struct NativeSettingsPanel: View {
                     title: "AI and connection",
                     detail: "Strict NVIDIA or OpenRouter Free selection",
                     systemImage: "cpu",
-                    tint: Color.glowingCyan
+                    tint: NativeWarRoomTheme.brass
                 ) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("AI ROUTING")
                             .font(.system(.caption, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.alertGold)
+                            .foregroundStyle(NativeWarRoomTheme.alertAmber)
 
                         Picker("AI provider", selection: aiProviderSelection) {
                             ForEach(NativeAIProviderPreference.allCases, id: \.rawValue) { provider in
@@ -150,14 +150,14 @@ struct NativeSettingsPanel: View {
                         {
                             Label("NVIDIA is selected, but no NVIDIA API key is saved. Requests will stay on NVIDIA and show a provider error.", systemImage: "exclamationmark.triangle")
                                 .font(.system(size: 11))
-                                .foregroundStyle(Color.alertGold)
+                                .foregroundStyle(NativeWarRoomTheme.alertAmber)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
                         if store.selectedAIProviderPreference == .openRouter, openRouterApiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             Label("OpenRouter Free is selected, but no API key is saved. Requests will stay on OpenRouter and show a provider error.", systemImage: "exclamationmark.triangle")
                                 .font(.system(size: 11))
-                                .foregroundStyle(Color.alertGold)
+                                .foregroundStyle(NativeWarRoomTheme.alertAmber)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -166,7 +166,7 @@ struct NativeSettingsPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("NVIDIA API")
                             .font(.system(.caption, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.glowingCyan)
+                            .foregroundStyle(NativeWarRoomTheme.brass)
 
                         SecureField("NVIDIA API Key (nvapi-...)", text: $nvidiaApiKey)
                             .textFieldStyle(.roundedBorder)
@@ -182,7 +182,7 @@ struct NativeSettingsPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("OPENROUTER FREE API")
                             .font(.system(.caption, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.neonTeal)
+                            .foregroundStyle(NativeWarRoomTheme.fieldGreen)
 
                         SecureField("OpenRouter API Key", text: $openRouterApiKey)
                             .textFieldStyle(.roundedBorder)
@@ -200,7 +200,7 @@ struct NativeSettingsPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("TURSO SAVE MIRROR")
                             .font(.system(.caption, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.neonTeal)
+                            .foregroundStyle(NativeWarRoomTheme.fieldGreen)
 
                         TextField("libsql://database-org.turso.io", text: $tursoDatabaseURL)
                             .textFieldStyle(.roundedBorder)
@@ -224,7 +224,7 @@ struct NativeSettingsPanel: View {
                         title: "Cloud save mirror",
                         detail: "Optional Turso recovery copy",
                         systemImage: "externaldrive.badge.icloud",
-                        tint: Color.neonTeal
+                        tint: NativeWarRoomTheme.fieldGreen
                     )
                 }
                 .accessibilityIdentifier("native-cloud-mirror-section")
@@ -234,7 +234,7 @@ struct NativeSettingsPanel: View {
                         NativeCountrySwitchPanel(store: store, state: state)
                         NativeNewCountryPanel(store: store)
 
-                        Divider().background(Color.softRed.opacity(0.24))
+                        Divider().background(NativeWarRoomTheme.threatRed.opacity(0.24))
 
                         Text("Leaving or deleting changes the active campaign. Saves remain available unless you reset them.")
                             .font(.caption)
@@ -263,7 +263,7 @@ struct NativeSettingsPanel: View {
                         title: "Campaign management",
                         detail: "Country control, exit, and destructive actions",
                         systemImage: "exclamationmark.shield",
-                        tint: Color.softRed
+                        tint: NativeWarRoomTheme.threatRed
                     )
                 }
                 .accessibilityIdentifier("native-campaign-management-section")
@@ -404,7 +404,7 @@ struct NativeSaveSlotPicker: View {
                     HStack {
                         Text("Slot \(slot)")
                             .font(.system(.caption, design: .monospaced).weight(.bold))
-                            .foregroundStyle(slot == store.saveSlot ? Color.glowingCyan : .secondary)
+                            .foregroundStyle(slot == store.saveSlot ? NativeWarRoomTheme.brass : .secondary)
                         Spacer()
                         Text(summary.map { "\($0.countryName) · Round \($0.round) · \($0.scenarioName)" } ?? "Empty")
                             .font(.caption)
@@ -458,7 +458,7 @@ struct NativeCountrySwitchPanel: View {
                     ? "Iron Man locks the controlled country for the life of this save."
                     : "Transfer control without resetting the shared timeline, conflicts, diplomacy, or economic history. Drafts clear and the decision matrix refreshes for the new country.")
                     .font(.caption2)
-                    .foregroundStyle(isLocked ? Color.alertGold : .secondary)
+                    .foregroundStyle(isLocked ? NativeWarRoomTheme.alertAmber : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 6)
@@ -468,9 +468,9 @@ struct NativeCountrySwitchPanel: View {
                     .font(.system(.subheadline, design: .monospaced).weight(.bold))
             } icon: {
                 Image(systemName: isLocked ? "lock.shield.fill" : "arrow.triangle.2.circlepath.circle.fill")
-                    .foregroundStyle(isLocked ? Color.alertGold : Color.glowingCyan)
+                    .foregroundStyle(isLocked ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.brass)
             }
-            .foregroundStyle(isLocked ? Color.alertGold : Color.glowingCyan)
+            .foregroundStyle(isLocked ? NativeWarRoomTheme.alertAmber : NativeWarRoomTheme.brass)
         }
         .padding(.vertical, 8)
         .accessibilityIdentifier("native-country-switch-panel")
@@ -534,7 +534,7 @@ struct NativeScenarioPicker: View {
                 } label: {
                     HStack(alignment: .center, spacing: 12) {
                         Image(systemName: scenario.id == store.selectedScenarioID ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(scenario.id == store.selectedScenarioID ? Color.neonTeal : Color.iceBlue.opacity(0.4))
+                            .foregroundStyle(scenario.id == store.selectedScenarioID ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.parchment.opacity(0.4))
 
                         Image(scenario.assetImageName)
                             .resizable()
@@ -543,7 +543,7 @@ struct NativeScenarioPicker: View {
                             .clipShape(RoundedRectangle(cornerRadius: 6))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 6)
-                                    .stroke(scenario.id == store.selectedScenarioID ? Color.neonTeal.opacity(0.5) : Color.white.opacity(0.12), lineWidth: 1)
+                                    .stroke(scenario.id == store.selectedScenarioID ? NativeWarRoomTheme.fieldGreen.opacity(0.5) : Color.white.opacity(0.12), lineWidth: 1)
                             }
 
                         VStack(alignment: .leading, spacing: 2) {
@@ -582,7 +582,7 @@ struct NativeAIStatusPanel: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(readiness.ok ? Color.neonTeal : Color.softRed)
+                    .fill(readiness.ok ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
                     .frame(width: 8, height: 8)
                     .opacity(pulsing ? 0.4 : 1.0)
                     .scaleEffect(pulsing ? 1.2 : 1.0)
@@ -605,7 +605,7 @@ struct NativeAIStatusPanel: View {
                         .foregroundStyle(.secondary)
                     Text(nativeFormatAvailability(readiness.availability).uppercased())
                         .font(.system(.caption, design: .monospaced).weight(.bold))
-                        .foregroundStyle(readiness.ok ? Color.neonTeal : Color.softRed)
+                        .foregroundStyle(readiness.ok ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
                 }
 
                 HStack {
@@ -614,7 +614,7 @@ struct NativeAIStatusPanel: View {
                         .foregroundStyle(.secondary)
                     Text(readiness.checkedAt.isEmpty ? "NEVER" : readiness.checkedAt.uppercased())
                         .font(.system(.caption, design: .monospaced).weight(.bold))
-                        .foregroundStyle(Color.iceBlue)
+                        .foregroundStyle(NativeWarRoomTheme.parchment)
                 }
 
                 HStack {
@@ -623,10 +623,10 @@ struct NativeAIStatusPanel: View {
                         .foregroundStyle(.secondary)
                     Text(String(format: "%.1fk", Double(sessionTotalTokens) / 1000.0))
                         .font(.system(.caption, design: .monospaced).weight(.bold))
-                        .foregroundStyle(Color.neonTeal)
+                        .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                     Text("NO APP CAP")
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color.iceBlue)
+                        .foregroundStyle(NativeWarRoomTheme.parchment)
                 }
             }
             .padding(10)
@@ -640,14 +640,14 @@ struct NativeAIStatusPanel: View {
             if !readiness.recoverySuggestion.isEmpty {
                 Text(readiness.recoverySuggestion)
                     .font(.caption)
-                    .foregroundStyle(Color.alertGold)
+                    .foregroundStyle(NativeWarRoomTheme.alertAmber)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(8)
-                    .background(Color.alertGold.opacity(0.08))
+                    .background(NativeWarRoomTheme.alertAmber.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 6))
                     .overlay {
                         RoundedRectangle(cornerRadius: 6)
-                            .stroke(Color.alertGold.opacity(0.24), lineWidth: 1)
+                            .stroke(NativeWarRoomTheme.alertAmber.opacity(0.24), lineWidth: 1)
                     }
             }
         }
@@ -679,13 +679,13 @@ struct NativeStatusChip: View {
     var body: some View {
         Label(text, systemImage: systemImage)
             .font(.system(.caption, design: .monospaced).weight(.bold))
-            .foregroundStyle(tintColor ?? Color.iceBlue)
+            .foregroundStyle(tintColor ?? NativeWarRoomTheme.parchment)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background((tintColor ?? Color.iceBlue).opacity(0.08), in: Capsule())
+            .background((tintColor ?? NativeWarRoomTheme.parchment).opacity(0.08), in: Capsule())
             .overlay {
                 Capsule()
-                    .stroke((tintColor ?? Color.iceBlue).opacity(0.24), lineWidth: 1)
+                    .stroke((tintColor ?? NativeWarRoomTheme.parchment).opacity(0.24), lineWidth: 1)
             }
             .accessibilityElement(children: .combine)
     }
@@ -748,7 +748,7 @@ struct NativeNewCountryPanel: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("CODE (3-6 letters)")
                                 .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundStyle(Color.alertGold)
+                                .foregroundStyle(NativeWarRoomTheme.alertAmber)
                             TextField("e.g. ATL", text: $countryCode)
                                 .textFieldStyle(.roundedBorder)
                                 .autocorrectionDisabled()
@@ -759,7 +759,7 @@ struct NativeNewCountryPanel: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("FULL NAME")
                                 .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundStyle(Color.alertGold)
+                                .foregroundStyle(NativeWarRoomTheme.alertAmber)
                             TextField("e.g. Atlantic Federation", text: $countryName)
                                 .textFieldStyle(.roundedBorder)
                                 .accessibilityIdentifier("native-new-country-name")
@@ -769,7 +769,7 @@ struct NativeNewCountryPanel: View {
                     if let feedback {
                         Text(feedback)
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundStyle(feedback.hasPrefix("✅") ? Color.neonTeal : Color.softRed)
+                            .foregroundStyle(feedback.hasPrefix("✅") ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -801,7 +801,7 @@ struct NativeNewCountryPanel: View {
                         .frame(maxWidth: .infinity, minHeight: 36)
                     }
                     .buttonStyle(.bordered)
-                    .tint(Color.neonTeal)
+                    .tint(NativeWarRoomTheme.fieldGreen)
                     .disabled(!isValid)
                     .accessibilityIdentifier("native-add-country-button")
 
@@ -810,12 +810,12 @@ struct NativeNewCountryPanel: View {
                         Divider().background(Color.white.opacity(0.08))
                         Text("CUSTOM NATIONS (\(state.dynamicCountries.count))")
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color.iceBlue)
+                            .foregroundStyle(NativeWarRoomTheme.parchment)
                         ForEach(state.dynamicCountries.sorted(by: { $0.key < $1.key }), id: \.key) { code, name in
                             HStack {
                                 Text(code)
                                     .font(.system(.caption, design: .monospaced).weight(.bold))
-                                    .foregroundStyle(Color.alertGold)
+                                    .foregroundStyle(NativeWarRoomTheme.alertAmber)
                                 Text(name)
                                     .font(.caption)
                                     .foregroundStyle(.primary)
@@ -832,9 +832,9 @@ struct NativeNewCountryPanel: View {
                         .font(.system(.subheadline, design: .monospaced).weight(.bold))
                 } icon: {
                     Image(systemName: "flag.badge.plus")
-                        .foregroundStyle(Color.neonTeal)
+                        .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                 }
-                .foregroundStyle(Color.neonTeal)
+                .foregroundStyle(NativeWarRoomTheme.fieldGreen)
             }
         )
         .padding(.vertical, 8)

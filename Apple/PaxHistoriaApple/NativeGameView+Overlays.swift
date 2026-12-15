@@ -7,15 +7,15 @@ struct ErrorBanner: View {
     var body: some View {
         Label(message, systemImage: "exclamationmark.triangle.fill")
             .font(.callout)
-            .foregroundStyle(Color.softRed)
+            .foregroundStyle(NativeWarRoomTheme.threatRed)
             .fixedSize(horizontal: false, vertical: true)
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.softRed.opacity(0.08))
+            .background(NativeWarRoomTheme.threatRed.opacity(0.08))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.softRed.opacity(0.24), lineWidth: 1)
+                    .stroke(NativeWarRoomTheme.threatRed.opacity(0.24), lineWidth: 1)
             }
             .accessibilityIdentifier("native-apple-error")
     }
@@ -27,15 +27,15 @@ struct SuggestionWarning: View {
     var body: some View {
         Label(message, systemImage: "exclamationmark.triangle")
             .font(.caption)
-            .foregroundStyle(Color.alertGold)
+            .foregroundStyle(NativeWarRoomTheme.alertAmber)
             .fixedSize(horizontal: false, vertical: true)
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.alertGold.opacity(0.08))
+            .background(NativeWarRoomTheme.alertAmber.opacity(0.08))
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(Color.alertGold.opacity(0.24), lineWidth: 1)
+                    .stroke(NativeWarRoomTheme.alertAmber.opacity(0.24), lineWidth: 1)
             }
             .accessibilityIdentifier("native-apple-suggestion-warning")
     }

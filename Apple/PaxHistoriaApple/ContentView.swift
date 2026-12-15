@@ -54,10 +54,6 @@ struct ContentView: View {
             // Move any pre-Keychain plaintext keys into the Keychain once.
             NativeSecretStore.migrateIfNeeded(defaults: campaignStore.defaults)
         }
-        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("LivingWorldDidRequestExit"))) { _ in
-            livingWorldCountry = nil
-            refreshLivingWorldSaveStatus()
-        }
         #if os(macOS)
         .onExitCommand {
             if livingWorldCountry != nil {

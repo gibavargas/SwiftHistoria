@@ -75,10 +75,10 @@ enum NativeCrisisDetector {
 
         var accentColor: Color {
             switch severity {
-            case .low: Color.alertGold
-            case .moderate: Color.alertGold.opacity(0.9)
-            case .severe: Color.softRed.opacity(0.9)
-            case .critical: Color.softRed
+            case .low: NativeWarRoomTheme.alertAmber
+            case .moderate: NativeWarRoomTheme.alertAmber.opacity(0.9)
+            case .severe: NativeWarRoomTheme.threatRed.opacity(0.9)
+            case .critical: NativeWarRoomTheme.threatRed
             }
         }
     }
@@ -324,13 +324,13 @@ struct NativeCrisisBanner: View {
     private func backgroundColor(for severity: NativeCrisisDetector.CrisisAlert.Severity) -> Color {
         switch severity {
         case .low:
-            Color.alertGold.opacity(0.1)
+            NativeWarRoomTheme.alertAmber.opacity(0.1)
         case .moderate:
-            Color.alertGold.opacity(0.12)
+            NativeWarRoomTheme.alertAmber.opacity(0.12)
         case .severe:
-            Color.softRed.opacity(0.13)
+            NativeWarRoomTheme.threatRed.opacity(0.13)
         case .critical:
-            Color.softRed.opacity(0.18)
+            NativeWarRoomTheme.threatRed.opacity(0.18)
         }
     }
 
