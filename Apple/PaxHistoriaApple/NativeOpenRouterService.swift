@@ -4,62 +4,14 @@ import OSLog
 /// Player-selectable OpenRouter AI service using the unified free-model route.
 /// Routing is strict: NVIDIA failures never enter this service automatically.
 ///
-/// Inherits ALL prompt construction, JSON decoding, validation, and retry logic
-/// from `NativeExternalAIService` — only the endpoint, API key, model list, and thinking
-/// field differ. OpenRouter uses the same OpenAI-compatible chat completions API.
+/// Shares prompt construction, JSON decoding, validation, and retry logic
+/// through `AICompletionClient`, configured with `AIProviderConfig.openRouter`.
 @MainActor
-class NativeOpenRouterService: NativeExternalAIService {
+class NativeOpenRouterService: AICompletionClient {
     private let orLogger = Logger(subsystem: "com.gibavargas.SwiftHistoria", category: "NativeOpenRouterService")
-    private var openRouterModelLanes: [ZAIModelLane] = [
-        ZAIModelLane(name: "openrouter/free", displayName: "Free Models Router", maxConcurrent: 3)
-    ]
 
-    /// Unified free-model router exposed at https://openrouter.ai/openrouter/free.
-    /// Use one lane so every OpenRouter call goes through the same provider-managed
-    /// free route instead of hard-coding individual `:free` model slugs.
-    override var modelLanes: [ZAIModelLane] {
-        get {
-            openRouterModelLanes
-        }
-        set {
-            openRouterModelLanes = newValue
-        }
-    }
-
-    override var apiKey: String {
-        NativeSecretStore.string(forKey: "OPENROUTER_API_KEY", defaults: defaults) ?? ""
-    }
-
-    override var useCodingEndpoint: Bool {
-        false
-    }
-
-    override var apiEndpoint: URL {
-        URL(string: "https://openrouter.ai/api/v1/chat/completions")!
-    }
-
-    override var includesThinkingField: Bool {
-        false
-    }
-
-    override var includesMaxTokensField: Bool {
-        false
-    }
-
-    override var supportsStreaming: Bool {
-        true
-    }
-
-    override var supportsReasoningStreaming: Bool {
-        true
-    }
-
-    override var providerDisplayName: String {
-        "OpenRouter"
-    }
-
-    override var routeDisplayName: String {
-        "OpenRouter Free API"
+    init(defaults: UserDefaults = .standard) {
+        super.init(config: .openRouter, defaults: defaults)
     }
 
     override func checkReadiness() async -> NativeAIReadiness {
@@ -237,7 +189,7 @@ class NativeOpenRouterService: NativeExternalAIService {
             }
         }
 
-        throw NativeFoundationModelError.invalidSuggestedActions(
+        throw AIServiceError.invalidSuggestedActions(
             "OpenRouter Free could not produce a legal 5 x 5 decision matrix after repair. \(lastFailure)"
         )
     }
@@ -555,7 +507,7 @@ private enum OpenRouterTurnParser {
             )
         }
 
-        throw NativeFoundationModelError.generationFailed("OpenRouter unified turn returned invalid strict JSON.")
+        throw AIServiceError.generationFailed("OpenRouter unified turn returned invalid strict JSON.")
     }
 
     private static func nativeEvent(

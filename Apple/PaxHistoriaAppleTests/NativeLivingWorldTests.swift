@@ -619,4 +619,41 @@ final class LivingWorldEngineTests: XCTestCase {
         XCTAssertTrue(record.title.contains("declara guerra a"), "Expected Portuguese war title, got: \(record.title)")
         XCTAssertTrue(record.summary.contains("Exércitos mobilizam-se"), "Expected Portuguese war summary, got: \(record.summary)")
     }
+
+    func testSlotPersistenceStoreRotatesBackupAndIsolatesSlots() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("lw-slot-store-\(UUID().uuidString)")
+        let store = LivingWorldSession.persistenceStore
+
+        var slot1World = LivingWorldFactory.makeWorld(seed: 101, playerCode: "BRA")
+        slot1World.dayIndex = 5
+        XCTAssertNotNil(store.save(slot1World, slot: 1, directory: dir))
+
+        // Second save rotates day 5 into backup and writes day 12 as primary.
+        slot1World.dayIndex = 12
+        XCTAssertNotNil(store.save(slot1World, slot: 1, directory: dir))
+
+        var slot3World = LivingWorldFactory.makeWorld(seed: 303, playerCode: "JPN")
+        slot3World.dayIndex = 20
+        XCTAssertNotNil(store.save(slot3World, slot: 3, directory: dir))
+
+        XCTAssertTrue(store.hasSave(slot: 1, directory: dir))
+        XCTAssertFalse(store.hasSave(slot: 2, directory: dir))
+        XCTAssertTrue(store.hasSave(slot: 3, directory: dir))
+
+        // Corrupt slot 1 primary; loader must recover day 5 from rotated backup without affecting slot 3.
+        let primaryURL = store.primaryURL(slot: 1, directory: dir)
+        try Data("{corrupt-json".utf8).write(to: primaryURL, options: [.atomic])
+
+        let recovered = try XCTUnwrap(store.load(slot: 1, directory: dir))
+        XCTAssertEqual(recovered.dayIndex, 5)
+        XCTAssertEqual(recovered.playerCountryCode, "BRA")
+
+        let slot3Loaded = try XCTUnwrap(store.load(slot: 3, directory: dir))
+        XCTAssertEqual(slot3Loaded.dayIndex, 20)
+        XCTAssertEqual(slot3Loaded.playerCountryCode, "JPN")
+
+        store.delete(slot: 1, directory: dir)
+        XCTAssertFalse(store.hasSave(slot: 1, directory: dir))
+        XCTAssertTrue(store.hasSave(slot: 3, directory: dir))
+    }
 }

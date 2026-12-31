@@ -27,7 +27,6 @@ enum NativeSecretStore {
     static let managedKeys = [
         "NVIDIA_API_KEY",
         "OPENROUTER_API_KEY",
-        "ZAI_API_KEY",
         "TURSO_AUTH_TOKEN"
     ]
 

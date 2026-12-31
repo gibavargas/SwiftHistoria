@@ -28,21 +28,29 @@ Defines persisted campaign models, language normalization, generated turn/event 
 
 Creates initial state, validates generated turns, applies accepted turns, resolves planned actions, clamps metrics, and preserves full history.
 
-`NativeFoundationModelService.swift`
+`AIService.swift` and `AIPromptHarness.swift`
 
-Defines the AI service protocol surface, strict provider preference (NVIDIA NIM or OpenRouter Free), and `NativePromptHarness` (shared system prompt, context clamping, and all prompt builders for every route, including the single-request batched turn envelope). The retired Apple Foundation Models service lived here; it was removed when strict routing made the route unselectable.
+Define the `NativeAIService` protocol surface, `AIServiceError`, strict provider preference (NVIDIA NIM or OpenRouter Free), and `NativePromptHarness` (shared system prompt, context clamping, and all prompt builders for every route, including the single-request batched turn envelope).
+
+`AICompletionClient.swift`, `AIProviderConfig.swift`, `AIResponseParser.swift`, and `AITokenUsageTracker.swift`
+
+Provide the provider-agnostic OpenAI-compatible HTTP client, explicit provider presets, strict JSON/SSE parser, and token usage tracker shared by `NativeNVIDIAService.swift` and `NativeOpenRouterService.swift`.
 
 `DynamicAIService.swift`, `NativeNVIDIAService.swift`, and `NativeOpenRouterService.swift`
 
-Own strict external-provider routing. The player selects NVIDIA NIM (hosting `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash-0731` in round-robin) or OpenRouter Free. Every AI surface stays on that selected route and exposes failures without switching providers.
+Own strict external-provider routing for Classic mode. The player selects NVIDIA NIM (hosting `minimaxai/minimax-m3.1-flash`, `moonshotai/kimi-k2.6`, and `deepseek-ai/deepseek-v4-flash-0731` in round-robin) or OpenRouter Free. Every AI surface stays on that selected route and exposes failures without switching providers.
+
+`SlotPersistenceStore.swift`
+
+Provides shared 3-slot atomic JSON persistence with primary/backup rotation and backup recovery for Living World saves and shared slot filename conventions across modes.
 
 `NativeAlternativeHistoryCatalog.swift` and `NativeCountryEventsCatalog.swift`
 
-Decode the bundled `alternative_history_events.json` (500 scenario events) and `country_events.json` (1,200 flagship country events), plus synthesize 100-event policy trees for remaining nations in `CountryCatalog.all`.
+Decode the bundled `alternative_history_events.json` (500 scenario events) and `country_events.json` (1,200 flagship country events) with explicit structured `secondaryEffects`, plus synthesize 100-event policy trees for remaining nations in `CountryCatalog.all`.
 
-`NativeStrategyContextDatabase.swift`
+`NativeStrategyContextDatabase.swift` (with `+AIDrift`, `+Events`, `+RivalGeopolitics`, `NativeEconomicModels.swift`, and `TurnProgressModels.swift`)
 
-Provides local facts, consequence rules, action memory, economic ledger updates, and prompt packets used as evidence for generation.
+Provides local facts, consequence rules, action memory, typed economic ledger updates, and prompt packets used as evidence for generation.
 
 `Native2010WorldModel.swift`
 

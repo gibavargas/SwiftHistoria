@@ -7,10 +7,14 @@ import XCTest
 /// provider call (two only when validation forces a repair retry). This pins
 /// the call-budget contract that replaced the 5-8-call lane fan-out.
 @MainActor
-final class ZAITurnPathBudgetTests: XCTestCase {
+final class TurnRequestBudgetTests: XCTestCase {
     /// Counts transport-layer invocations instead of hitting the network.
-    private final class CountingZAIService: NativeExternalAIService {
+    private final class CountingAIClient: AICompletionClient {
         private(set) var requestCount = 0
+
+        init() {
+            super.init(config: .nvidia)
+        }
 
         override func executeProviderRequest(
             prompt _: String,
@@ -56,7 +60,7 @@ final class ZAITurnPathBudgetTests: XCTestCase {
     }
 
     func testTurnPathUsesSingleProviderCall() async throws {
-        let service = CountingZAIService()
+        let service = CountingAIClient()
         let state = makeState()
 
         let generated = try await service.generateTurn(for: state, months: 1) { _ in }

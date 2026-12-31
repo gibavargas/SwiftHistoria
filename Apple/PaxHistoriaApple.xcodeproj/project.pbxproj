@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		002CD4FFBBDC30D049551BD0 /* NativeGameView+Overlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A485366A3A14D42F508174 /* NativeGameView+Overlays.swift */; };
-		0B07CB2A56CB4FAF0FD9FF09 /* NativeTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */; };
 		167FDAF23DD3C785B6F0BFE9 /* NativeRateLimiter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AEB0653EC506C7D7FFEEA99 /* NativeRateLimiter.swift */; };
 		EC39CAE6FDAA7E8248BA20AC /* NativeLivingWorldUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669E2ED2BA7D848C143706A3 /* NativeLivingWorldUI.swift */; };
 		6B6BA0AA4E7B717A58AC3844 /* NativeLivingWorldSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E96A11D61BA5FF4845CF3F /* NativeLivingWorldSession.swift */; };
@@ -24,7 +23,7 @@
 		374ABC6B0AF2ABC34341EE8C /* NativeGameView+Report.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC3CAFBD0368A8216088E3E /* NativeGameView+Report.swift */; };
 		37E222186A1FC4D3E2712944 /* NativeErrorPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418C52F097563CA17D4E0014 /* NativeErrorPathTests.swift */; };
 		7A1E51C0A11E4B2F9D30B4E2 /* TurnTickerProseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F2B62D1B22F5C30AE41C7D3 /* TurnTickerProseTests.swift */; };
-		3ABAE231B4915F73DDEC7536 /* NativeFoundationModelService+Prompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0A08D730A3A4AE913E7738 /* NativeFoundationModelService+Prompts.swift */; };
+		3ABAE231B4915F73DDEC7536 /* AIPromptHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0A08D730A3A4AE913E7738 /* AIPromptHarness.swift */; };
 		3D7145838FBA4C80F0A43D86 /* NativeCrisisBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EBDA7461737048C116036D /* NativeCrisisBanner.swift */; };
 		C9EBDA7461737048C116036E /* NativeCrisisBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EBDA7461737048C116036D /* NativeCrisisBanner.swift */; };
 		3DF127D52FDF71C600B72996 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000001 /* Assets.xcassets */; };
@@ -85,8 +84,8 @@
 		A100000000000000000000D5 /* NativeCountryEventsCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000D3 /* NativeCountryEventsCatalog.swift */; };
 		A1000000000000000000002C /* NativeGameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* NativeGameEngine.swift */; };
 		A1000000000000000000002D /* NativeGameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* NativeGameEngine.swift */; };
-		A1000000000000000000002E /* NativeFoundationModelService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* NativeFoundationModelService.swift */; };
-		A1000000000000000000002F /* NativeFoundationModelService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* NativeFoundationModelService.swift */; };
+		A1000000000000000000002E /* AIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* AIService.swift */; };
+		A1000000000000000000002F /* AIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* AIService.swift */; };
 		A10000000000000000000034 /* NativeBackendTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000033 /* NativeBackendTests.swift */; };
 		2E02CEB88D693943CE20D48D /* NativeLivingWorldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E099A5CA83BA8DBC63F02DC0 /* NativeLivingWorldTests.swift */; };
 		A1000000000000000000003A /* NativeGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E /* NativeGameView.swift */; };
@@ -105,14 +104,12 @@
 		A1000000000000000000009F /* GeopoliticalMapData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000009E /* GeopoliticalMapData.swift */; };
 		A100000000000000000000A4 /* NativeE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000A3 /* NativeE2ETests.swift */; };
 		A100000000000000000000B3 /* PaxHistoriaiOSUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000B2 /* PaxHistoriaiOSUITests.swift */; };
-		A100000000000000000000C4 /* NativeZAITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000C3 /* NativeZAITests.swift */; };
-		A100000000000000000000C6 /* ZAITurnPathBudgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000C5 /* ZAITurnPathBudgetTests.swift */; };
+		A100000000000000000000C4 /* AIClientParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000C3 /* AIClientParsingTests.swift */; };
+		A100000000000000000000C6 /* TurnRequestBudgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000C5 /* TurnRequestBudgetTests.swift */; };
 		A100000000000000000000F0 /* countries.geojson in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000E0 /* countries.geojson */; };
 		A100000000000000000000F1 /* states.geojson in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000E1 /* states.geojson */; };
 		A100000000000000000000F2 /* cities.geojson in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000E2 /* cities.geojson */; };
 		A100000000000000000000F3 /* land.geojson in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000E3 /* land.geojson */; };
-		A100000000000000000000FA /* NativeZAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000FC /* NativeZAIService.swift */; };
-		A100000000000000000000FB /* NativeZAIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000FC /* NativeZAIService.swift */; };
 		A1000000000000AAAA000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000AAAA000001 /* Localizable.xcstrings */; };
 		A1000000000000AAAA000003 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000AAAA000001 /* Localizable.xcstrings */; };
 		A9C6C1664B222334D747DC72 /* NativeModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D04D350C19D6D7A8E0C871 /* NativeModuleTests.swift */; };
@@ -149,13 +146,44 @@
 		F1000000000000000000010E /* NativeOrdersComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000010F /* NativeOrdersComponents.swift */; };
 		F10000000000000000000110 /* NativeSettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000112 /* NativeSettingsComponents.swift */; };
 		F10000000000000000000111 /* NativeSettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000112 /* NativeSettingsComponents.swift */; };
-		F10000000000000000000113 /* NativeTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */; };
 		F10000000000000000000114 /* NativeQuickActionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801F3CC5E4D679F95A9F6655 /* NativeQuickActionCatalog.swift */; };
 		F10000000000000000000115 /* NativeContextualHelp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC8B106F3AAF4695E690D56 /* NativeContextualHelp.swift */; };
 		F10000000000000000000117 /* NativeOpenRouterService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D4ED6FF0D39E813542C2098 /* NativeOpenRouterService.swift */; };
-		F7A73A38DB0526F945C79CC9 /* NativeFoundationModelService+Prompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0A08D730A3A4AE913E7738 /* NativeFoundationModelService+Prompts.swift */; };
+		F7A73A38DB0526F945C79CC9 /* AIPromptHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0A08D730A3A4AE913E7738 /* AIPromptHarness.swift */; };
 		F8C2F1EDAF794B7AC14D6F23 /* NativeCampaignStore+Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBFC0EE9C0379ADC45E2C8CE /* NativeCampaignStore+Persistence.swift */; };
 		FBD0FA7B9B73A0A447A5E302 /* NativeGameView+Rows.swift in Sources */ = {isa = PBXBuildFile; fileRef = E145CBC007C9EDF93856022F /* NativeGameView+Rows.swift */; };
+		3535049A4E53ED3FE1BDAA46 /* AIProviderConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5507CD3C9379FF26B34E8AD1 /* AIProviderConfig.swift */; };
+		FDF4920B534758738270E178 /* AIProviderConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5507CD3C9379FF26B34E8AD1 /* AIProviderConfig.swift */; };
+		B2EE3D29B62FD157B7DB3A71 /* AITokenUsageTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D8E1281BE6B0690ED7B2B8 /* AITokenUsageTracker.swift */; };
+		2B6CD39E33AFEE76983912F9 /* AITokenUsageTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D8E1281BE6B0690ED7B2B8 /* AITokenUsageTracker.swift */; };
+		AD671843FA1E2075C7418B54 /* AIResponseParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */; };
+		62B7629B10D4E7DD0A7C793F /* AIResponseParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */; };
+		96FBEA79918C32AA1A195AC1 /* AICompletionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */; };
+		2D2415906F09DF81853D6C9D /* AICompletionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */; };
+		6B456F40C2027A29292E9650 /* WarRoomTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */; };
+		27FAF124182083A2DD49D29C /* WarRoomTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */; };
+		1F0DAC4FC9207CD136AFCA8C /* TurnProgressModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */; };
+		545DCFE8E6DCABD194728F2B /* TurnProgressModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */; };
+		BF82A6279CB450105E412BDA /* NativeEconomicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */; };
+		A4F82EF8A98AA532318A9629 /* NativeEconomicModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */; };
+		329E28F78EC97662BDA7C80D /* NativeStrategyContextDatabase+AIDrift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */; };
+		1C31CFC0E4BA0BD39F08633B /* NativeStrategyContextDatabase+AIDrift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */; };
+		C4348291DFF9112CD303B576 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */; };
+		B4F3A9AC56DC88215B34BAB8 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */; };
+		2C5E353E655FB7DDF44F5245 /* NativeStrategyContextDatabase+Events.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */; };
+		8A12F4C2F2B99478549B9A41 /* NativeStrategyContextDatabase+Events.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */; };
+		C35CF4C75D8153695F76B562 /* LivingWorldMenuViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */; };
+		C50C98D5579EBF1AE3D0656A /* LivingWorldMenuViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */; };
+		4FA8D23A80ED52F9155470E0 /* LivingWorldDrawers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */; };
+		8BC0B76D7BC661E342A9871F /* LivingWorldDrawers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */; };
+		3E440C305615B4298424681A /* LivingWorldAtlasMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */; };
+		C84BA9E2EB556FBCE4C2A6BF /* LivingWorldAtlasMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */; };
+		52A6477F1339F638F2D3707B /* LivingWorldOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */; };
+		D5DBCB99853C106C8FF96CFF /* LivingWorldOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */; };
+		B69AB2E2B933E0602E25C75B /* TursoMirrorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */; };
+		DF38EE5000BD829BEBAE2164 /* TursoMirrorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */; };
+		AD03C1F917BA2BA18028CCDD /* SlotPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */; };
+		83F15C1D66721EF5EE616001 /* SlotPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -208,7 +236,7 @@
 		A100000000000000000000D0 /* NativeAlternativeHistoryCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAlternativeHistoryCatalog.swift; sourceTree = "<group>"; };
 		A100000000000000000000D3 /* NativeCountryEventsCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCountryEventsCatalog.swift; sourceTree = "<group>"; };
 		A1000000000000000000000C /* NativeGameEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeGameEngine.swift; sourceTree = "<group>"; };
-		A1000000000000000000000D /* NativeFoundationModelService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeFoundationModelService.swift; sourceTree = "<group>"; };
+		A1000000000000000000000D /* AIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIService.swift; sourceTree = "<group>"; };
 		A1000000000000000000000E /* NativeGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeGameView.swift; sourceTree = "<group>"; };
 		A1000000000000000000000F /* NativeGameShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeGameShell.swift; sourceTree = "<group>"; };
 		A10000000000000000000013 /* NativeCountryCoordinates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCountryCoordinates.swift; sourceTree = "<group>"; };
@@ -224,23 +252,21 @@
 		A100000000000000000000A3 /* NativeE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeE2ETests.swift; sourceTree = "<group>"; };
 		A100000000000000000000B1 /* PaxHistoriaiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PaxHistoriaiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A100000000000000000000B2 /* PaxHistoriaiOSUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaxHistoriaiOSUITests.swift; sourceTree = "<group>"; };
-		A100000000000000000000C3 /* NativeZAITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeZAITests.swift; sourceTree = "<group>"; };
-		A100000000000000000000C5 /* ZAITurnPathBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZAITurnPathBudgetTests.swift; sourceTree = "<group>"; };
+		A100000000000000000000C3 /* AIClientParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIClientParsingTests.swift; sourceTree = "<group>"; };
+		A100000000000000000000C5 /* TurnRequestBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnRequestBudgetTests.swift; sourceTree = "<group>"; };
 		A100000000000000000000E0 /* countries.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = countries.geojson; sourceTree = "<group>"; };
 		A100000000000000000000E1 /* states.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = states.geojson; sourceTree = "<group>"; };
 		A100000000000000000000E2 /* cities.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = cities.geojson; sourceTree = "<group>"; };
 		A100000000000000000000E3 /* land.geojson */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = land.geojson; sourceTree = "<group>"; };
 		E40000000000000000000001 /* alternative_history_events.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = alternative_history_events.json; sourceTree = "<group>"; };
 		E40000000000000000000002 /* country_events.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = country_events.json; sourceTree = "<group>"; };
-		A100000000000000000000FC /* NativeZAIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeZAIService.swift; sourceTree = "<group>"; };
 		A1000000000000AAAA000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AA11BB22CC33DD44EE55FF66 /* NativeGameEngine+PoliticalReforms.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeGameEngine+PoliticalReforms.swift"; sourceTree = "<group>"; };
 		B200000000000000000000F1 /* NativeWorldSimulator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeWorldSimulator.swift; sourceTree = "<group>"; };
-		BD0A08D730A3A4AE913E7738 /* NativeFoundationModelService+Prompts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeFoundationModelService+Prompts.swift"; sourceTree = "<group>"; };
+		BD0A08D730A3A4AE913E7738 /* AIPromptHarness.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIPromptHarness.swift; sourceTree = "<group>"; };
 		C9EBDA7461737048C116036D /* NativeCrisisBanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeCrisisBanner.swift; sourceTree = "<group>"; };
 		CE229A5C669A93DC05CC7EB0 /* DynamicAIService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DynamicAIService.swift; sourceTree = "<group>"; };
 		D10000000000000000000001 /* NativeNVIDIAService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeNVIDIAService.swift; sourceTree = "<group>"; };
-		D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeTypography.swift; sourceTree = "<group>"; };
 		DBFC0EE9C0379ADC45E2C8CE /* NativeCampaignStore+Persistence.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeCampaignStore+Persistence.swift"; sourceTree = "<group>"; };
 		E10000000000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E10C45C422245811A0A8CC43 /* NativeGameEngine+Dice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeGameEngine+Dice.swift"; sourceTree = "<group>"; };
@@ -252,6 +278,22 @@
 		F1000000000000000000010C /* NativeIntelComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeIntelComponents.swift; sourceTree = "<group>"; };
 		F1000000000000000000010F /* NativeOrdersComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeOrdersComponents.swift; sourceTree = "<group>"; };
 		F10000000000000000000112 /* NativeSettingsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSettingsComponents.swift; sourceTree = "<group>"; };
+		5507CD3C9379FF26B34E8AD1 /* AIProviderConfig.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIProviderConfig.swift; sourceTree = "<group>"; };
+		F9D8E1281BE6B0690ED7B2B8 /* AITokenUsageTracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AITokenUsageTracker.swift; sourceTree = "<group>"; };
+		9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIResponseParser.swift; sourceTree = "<group>"; };
+		0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AICompletionClient.swift; sourceTree = "<group>"; };
+		20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WarRoomTheme.swift; sourceTree = "<group>"; };
+		E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TurnProgressModels.swift; sourceTree = "<group>"; };
+		516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeEconomicModels.swift; sourceTree = "<group>"; };
+		63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeStrategyContextDatabase+AIDrift.swift"; sourceTree = "<group>"; };
+		51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeStrategyContextDatabase+RivalGeopolitics.swift"; sourceTree = "<group>"; };
+		3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "NativeStrategyContextDatabase+Events.swift"; sourceTree = "<group>"; };
+		A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldMenuViews.swift; sourceTree = "<group>"; };
+		C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldDrawers.swift; sourceTree = "<group>"; };
+		3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldAtlasMap.swift; sourceTree = "<group>"; };
+		243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LivingWorldOverlays.swift; sourceTree = "<group>"; };
+		BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TursoMirrorClient.swift; sourceTree = "<group>"; };
+		E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SlotPersistenceStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -300,7 +342,6 @@
 			isa = PBXGroup;
 			children = (
 				E10000000000000000000001 /* Assets.xcassets */,
-				A100000000000000000000FC /* NativeZAIService.swift */,
 				A100000000000000000000E0 /* countries.geojson */,
 				A100000000000000000000E1 /* states.geojson */,
 				A100000000000000000000E2 /* cities.geojson */,
@@ -317,7 +358,7 @@
 				A100000000000000000000D0 /* NativeAlternativeHistoryCatalog.swift */,
 				A100000000000000000000D3 /* NativeCountryEventsCatalog.swift */,
 				A1000000000000000000000C /* NativeGameEngine.swift */,
-				A1000000000000000000000D /* NativeFoundationModelService.swift */,
+				A1000000000000000000000D /* AIService.swift */,
 				A1000000000000000000000E /* NativeGameView.swift */,
 				A1000000000000000000000F /* NativeGameShell.swift */,
 				F10000000000000000000103 /* NativeGameShellShared.swift */,
@@ -331,7 +372,6 @@
 				A10000000000000000000015 /* NativeStrategyContextDatabase.swift */,
 				A1000000000000000000009A /* NativeWorldEconomicsPanel.swift */,
 				A1000000000000000000009E /* GeopoliticalMapData.swift */,
-				D3EF6A87A13040FF905FFF5F /* NativeTypography.swift */,
 				801F3CC5E4D679F95A9F6655 /* NativeQuickActionCatalog.swift */,
 				2DC8B106F3AAF4695E690D56 /* NativeContextualHelp.swift */,
 				D10000000000000000000001 /* NativeNVIDIAService.swift */,
@@ -354,7 +394,7 @@
 				E10C45C422245811A0A8CC43 /* NativeGameEngine+Dice.swift */,
 				5FFD966862F5E7B1C4159846 /* NativeGameEngine+RegionalOrders.swift */,
 				AA11BB22CC33DD44EE55FF66 /* NativeGameEngine+PoliticalReforms.swift */,
-				BD0A08D730A3A4AE913E7738 /* NativeFoundationModelService+Prompts.swift */,
+				BD0A08D730A3A4AE913E7738 /* AIPromptHarness.swift */,
 				DBFC0EE9C0379ADC45E2C8CE /* NativeCampaignStore+Persistence.swift */,
 				CE229A5C669A93DC05CC7EB0 /* DynamicAIService.swift */,
 				9EA40BA8130B3E84A09A1F85 /* NativeEmbeddingModel.swift */,
@@ -362,6 +402,22 @@
 				51A1E9B42F7C4D2AA7B10006 /* NativeBuildingModel.swift */,
 				EF01601AA6C38EF0086D9004 /* CountryNameResolver.swift */,
 				C9EBDA7461737048C116036D /* NativeCrisisBanner.swift */,
+				5507CD3C9379FF26B34E8AD1 /* AIProviderConfig.swift */,
+				F9D8E1281BE6B0690ED7B2B8 /* AITokenUsageTracker.swift */,
+				9E29CF5C852CFCB49E061B3D /* AIResponseParser.swift */,
+				0D81A47EA8533F79CC9D93C9 /* AICompletionClient.swift */,
+				20B12B47E8CC4F520C2E1420 /* WarRoomTheme.swift */,
+				E32A5BAF024851293F7C2284 /* TurnProgressModels.swift */,
+				516FD4A0E402C14B637F8198 /* NativeEconomicModels.swift */,
+				63A86F4671243C6D4E791A9D /* NativeStrategyContextDatabase+AIDrift.swift */,
+				51F87A985FFCB3ED443A7851 /* NativeStrategyContextDatabase+RivalGeopolitics.swift */,
+				3AD3F49B7E219F7C4C771A25 /* NativeStrategyContextDatabase+Events.swift */,
+				A193CCF1E5575EBC634001A3 /* LivingWorldMenuViews.swift */,
+				C6BD3DD5A7B888E0E27267AE /* LivingWorldDrawers.swift */,
+				3F333A14B1654CD205BFDDAC /* LivingWorldAtlasMap.swift */,
+				243AAFC9FFAC106D48B8E087 /* LivingWorldOverlays.swift */,
+				BF54F36A85D5A442BA7517F4 /* TursoMirrorClient.swift */,
+				E445FA0EB2B9CEDEC8F74D04 /* SlotPersistenceStore.swift */,
 			);
 			path = PaxHistoriaApple;
 			sourceTree = "<group>";
@@ -383,8 +439,8 @@
 				A10000000000000000000033 /* NativeBackendTests.swift */,
 				E099A5CA83BA8DBC63F02DC0 /* NativeLivingWorldTests.swift */,
 				A100000000000000000000A3 /* NativeE2ETests.swift */,
-				A100000000000000000000C3 /* NativeZAITests.swift */,
-				A100000000000000000000C5 /* ZAITurnPathBudgetTests.swift */,
+				A100000000000000000000C3 /* AIClientParsingTests.swift */,
+				A100000000000000000000C5 /* TurnRequestBudgetTests.swift */,
 				59D04D350C19D6D7A8E0C871 /* NativeModuleTests.swift */,
 				418C52F097563CA17D4E0014 /* NativeErrorPathTests.swift */,
 				5F2B62D1B22F5C30AE41C7D3 /* TurnTickerProseTests.swift */,
@@ -587,7 +643,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A100000000000000000000FA /* NativeZAIService.swift in Sources */,
 				F10000000000000000000101 /* NativeGameShellShared.swift in Sources */,
 				A10000000000000000000010 /* PaxHistoriaApp.swift in Sources */,
 				A10000000000000000000011 /* ContentView.swift in Sources */,
@@ -598,7 +653,7 @@
 				A100000000000000000000D1 /* NativeAlternativeHistoryCatalog.swift in Sources */,
 				A100000000000000000000D4 /* NativeCountryEventsCatalog.swift in Sources */,
 				A1000000000000000000002C /* NativeGameEngine.swift in Sources */,
-				A1000000000000000000002E /* NativeFoundationModelService.swift in Sources */,
+				A1000000000000000000002E /* AIService.swift in Sources */,
 				A1000000000000000000003A /* NativeGameView.swift in Sources */,
 				A1000000000000000000003C /* NativeGameShell.swift in Sources */,
 				F10000000000000000000104 /* NativeMapComponents.swift in Sources */,
@@ -611,7 +666,6 @@
 				A10000000000000000000046 /* NativeStrategyContextDatabase.swift in Sources */,
 				A1000000000000000000009B /* NativeWorldEconomicsPanel.swift in Sources */,
 				A1000000000000000000009D /* GeopoliticalMapData.swift in Sources */,
-				0B07CB2A56CB4FAF0FD9FF09 /* NativeTypography.swift in Sources */,
 				C711A78BB26E09BF714C9188 /* NativeQuickActionCatalog.swift in Sources */,
 				4B313FCE5D69F69D12ADCA4D /* NativeContextualHelp.swift in Sources */,
 				D10000000000000000000002 /* NativeNVIDIAService.swift in Sources */,
@@ -634,7 +688,7 @@
 				92DC19CA7FBD0588376EA519 /* NativeGameEngine+Dice.swift in Sources */,
 				C69FF108AA2118AC6289612E /* NativeGameEngine+RegionalOrders.swift in Sources */,
 				AA11BB22CC33DD44EE55FF67 /* NativeGameEngine+PoliticalReforms.swift in Sources */,
-				F7A73A38DB0526F945C79CC9 /* NativeFoundationModelService+Prompts.swift in Sources */,
+				F7A73A38DB0526F945C79CC9 /* AIPromptHarness.swift in Sources */,
 				1BEB039B991B8F4438C4726E /* NativeCampaignStore+Persistence.swift in Sources */,
 				4BCA6882281DAAF6D91938CC /* DynamicAIService.swift in Sources */,
 				BA34B24F6E97E8B3DBAAEE85 /* NativeEmbeddingModel.swift in Sources */,
@@ -642,6 +696,22 @@
 				51A1E9B42F7C4D2AA7B10004 /* NativeBuildingModel.swift in Sources */,
 				40F13C737AC9A706E353EC3C /* CountryNameResolver.swift in Sources */,
 				3D7145838FBA4C80F0A43D86 /* NativeCrisisBanner.swift in Sources */,
+				3535049A4E53ED3FE1BDAA46 /* AIProviderConfig.swift in Sources */,
+				B2EE3D29B62FD157B7DB3A71 /* AITokenUsageTracker.swift in Sources */,
+				AD671843FA1E2075C7418B54 /* AIResponseParser.swift in Sources */,
+				96FBEA79918C32AA1A195AC1 /* AICompletionClient.swift in Sources */,
+				6B456F40C2027A29292E9650 /* WarRoomTheme.swift in Sources */,
+				1F0DAC4FC9207CD136AFCA8C /* TurnProgressModels.swift in Sources */,
+				BF82A6279CB450105E412BDA /* NativeEconomicModels.swift in Sources */,
+				329E28F78EC97662BDA7C80D /* NativeStrategyContextDatabase+AIDrift.swift in Sources */,
+				C4348291DFF9112CD303B576 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */,
+				2C5E353E655FB7DDF44F5245 /* NativeStrategyContextDatabase+Events.swift in Sources */,
+				C35CF4C75D8153695F76B562 /* LivingWorldMenuViews.swift in Sources */,
+				4FA8D23A80ED52F9155470E0 /* LivingWorldDrawers.swift in Sources */,
+				3E440C305615B4298424681A /* LivingWorldAtlasMap.swift in Sources */,
+				52A6477F1339F638F2D3707B /* LivingWorldOverlays.swift in Sources */,
+				B69AB2E2B933E0602E25C75B /* TursoMirrorClient.swift in Sources */,
+				AD03C1F917BA2BA18028CCDD /* SlotPersistenceStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -649,7 +719,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A100000000000000000000FB /* NativeZAIService.swift in Sources */,
 				F10000000000000000000102 /* NativeGameShellShared.swift in Sources */,
 				A10000000000000000000020 /* PaxHistoriaApp.swift in Sources */,
 				A10000000000000000000021 /* ContentView.swift in Sources */,
@@ -660,7 +729,7 @@
 				A100000000000000000000D2 /* NativeAlternativeHistoryCatalog.swift in Sources */,
 				A100000000000000000000D5 /* NativeCountryEventsCatalog.swift in Sources */,
 				A1000000000000000000002D /* NativeGameEngine.swift in Sources */,
-				A1000000000000000000002F /* NativeFoundationModelService.swift in Sources */,
+				A1000000000000000000002F /* AIService.swift in Sources */,
 				A1000000000000000000003B /* NativeGameView.swift in Sources */,
 				A1000000000000000000003D /* NativeGameShell.swift in Sources */,
 				F10000000000000000000105 /* NativeMapComponents.swift in Sources */,
@@ -673,7 +742,6 @@
 				A10000000000000000000047 /* NativeStrategyContextDatabase.swift in Sources */,
 				A1000000000000000000009C /* NativeWorldEconomicsPanel.swift in Sources */,
 				A1000000000000000000009F /* GeopoliticalMapData.swift in Sources */,
-				F10000000000000000000113 /* NativeTypography.swift in Sources */,
 				F10000000000000000000114 /* NativeQuickActionCatalog.swift in Sources */,
 				F10000000000000000000115 /* NativeContextualHelp.swift in Sources */,
 				D10000000000000000000003 /* NativeNVIDIAService.swift in Sources */,
@@ -696,7 +764,7 @@
 				9D6EB3A16DB39EA55FDC11D2 /* NativeGameEngine+Dice.swift in Sources */,
 				7A52D39A00675402B2C8B3C7 /* NativeGameEngine+RegionalOrders.swift in Sources */,
 				AA11BB22CC33DD44EE55FF68 /* NativeGameEngine+PoliticalReforms.swift in Sources */,
-				3ABAE231B4915F73DDEC7536 /* NativeFoundationModelService+Prompts.swift in Sources */,
+				3ABAE231B4915F73DDEC7536 /* AIPromptHarness.swift in Sources */,
 				F8C2F1EDAF794B7AC14D6F23 /* NativeCampaignStore+Persistence.swift in Sources */,
 				6DC06FEEEC66BAD0673B0A8F /* DynamicAIService.swift in Sources */,
 				9BAC38EEA0402C8C0D66A9D2 /* NativeEmbeddingModel.swift in Sources */,
@@ -704,6 +772,22 @@
 				51A1E9B42F7C4D2AA7B10005 /* NativeBuildingModel.swift in Sources */,
 				40F13C737AC9A706E353EC41 /* CountryNameResolver.swift in Sources */,
 				C9EBDA7461737048C116036E /* NativeCrisisBanner.swift in Sources */,
+				FDF4920B534758738270E178 /* AIProviderConfig.swift in Sources */,
+				2B6CD39E33AFEE76983912F9 /* AITokenUsageTracker.swift in Sources */,
+				62B7629B10D4E7DD0A7C793F /* AIResponseParser.swift in Sources */,
+				2D2415906F09DF81853D6C9D /* AICompletionClient.swift in Sources */,
+				27FAF124182083A2DD49D29C /* WarRoomTheme.swift in Sources */,
+				545DCFE8E6DCABD194728F2B /* TurnProgressModels.swift in Sources */,
+				A4F82EF8A98AA532318A9629 /* NativeEconomicModels.swift in Sources */,
+				1C31CFC0E4BA0BD39F08633B /* NativeStrategyContextDatabase+AIDrift.swift in Sources */,
+				B4F3A9AC56DC88215B34BAB8 /* NativeStrategyContextDatabase+RivalGeopolitics.swift in Sources */,
+				8A12F4C2F2B99478549B9A41 /* NativeStrategyContextDatabase+Events.swift in Sources */,
+				C50C98D5579EBF1AE3D0656A /* LivingWorldMenuViews.swift in Sources */,
+				8BC0B76D7BC661E342A9871F /* LivingWorldDrawers.swift in Sources */,
+				C84BA9E2EB556FBCE4C2A6BF /* LivingWorldAtlasMap.swift in Sources */,
+				D5DBCB99853C106C8FF96CFF /* LivingWorldOverlays.swift in Sources */,
+				DF38EE5000BD829BEBAE2164 /* TursoMirrorClient.swift in Sources */,
+				83F15C1D66721EF5EE616001 /* SlotPersistenceStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -714,8 +798,8 @@
 				A10000000000000000000034 /* NativeBackendTests.swift in Sources */,
 				2E02CEB88D693943CE20D48D /* NativeLivingWorldTests.swift in Sources */,
 				A100000000000000000000A4 /* NativeE2ETests.swift in Sources */,
-				A100000000000000000000C4 /* NativeZAITests.swift in Sources */,
-				A100000000000000000000C6 /* ZAITurnPathBudgetTests.swift in Sources */,
+				A100000000000000000000C4 /* AIClientParsingTests.swift in Sources */,
+				A100000000000000000000C6 /* TurnRequestBudgetTests.swift in Sources */,
 				A9C6C1664B222334D747DC72 /* NativeModuleTests.swift in Sources */,
 				37E222186A1FC4D3E2712944 /* NativeErrorPathTests.swift in Sources */,
 				7A1E51C0A11E4B2F9D30B4E2 /* TurnTickerProseTests.swift in Sources */,

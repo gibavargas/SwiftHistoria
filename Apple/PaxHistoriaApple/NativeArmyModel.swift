@@ -1,6 +1,6 @@
 import Foundation
 
-enum NativeArmyKind: String, Codable, CaseIterable, Hashable, Identifiable {
+enum NativeArmyKind: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
     case infantry
     case armor
     case air
@@ -20,7 +20,7 @@ enum NativeArmyKind: String, Codable, CaseIterable, Hashable, Identifiable {
     }
 }
 
-struct NativeArmySnapshot: Codable, Hashable, Identifiable {
+struct NativeArmySnapshot: Codable, Hashable, Identifiable, Sendable {
     var countryCode: String
     var currentRegionID: String
     var id: String
@@ -61,29 +61,55 @@ struct NativeArmySnapshot: Codable, Hashable, Identifiable {
         return counts
     }
 
+    /// Synchronizes a country's map army snapshots with its per-branch military unit counts
+    /// without collapsing branches or clamping large late-game forces.
     static func synchronizingArmies(
         _ armies: [NativeArmySnapshot],
         with units: [String: Int],
         countryCode: String,
         homeRegionID: String
     ) -> [NativeArmySnapshot] {
-        let totalUnits = max(1, units.values.reduce(0, +))
-        let dominantType: NativeArmyKind = (units["armor"] ?? 0) > (units["infantry"] ?? 0) ? .armor : .infantry
-        var updated = armies
-        if let index = updated.firstIndex(where: { $0.countryCode == countryCode }) {
-            updated[index].strength = max(1, min(999, totalUnits))
-            updated[index].type = dominantType
-        } else {
-            updated.append(
+        let otherCountryArmies = armies.filter { $0.countryCode != countryCode }
+        let existingByKind = Dictionary(
+            armies
+                .filter { $0.countryCode == countryCode }
+                .map { ($0.type, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+
+        var syncedForCountry: [NativeArmySnapshot] = []
+        for kind in NativeArmyKind.allCases {
+            let count = max(0, units[kind.rawValue] ?? 0)
+            guard count > 0 else { continue }
+            if var existing = existingByKind[kind] {
+                existing.strength = count
+                syncedForCountry.append(existing)
+            } else {
+                syncedForCountry.append(
+                    NativeArmySnapshot(
+                        countryCode: countryCode,
+                        currentRegionID: homeRegionID,
+                        id: "army-\(countryCode)-\(kind.rawValue)-\(homeRegionID)",
+                        strength: count,
+                        type: kind
+                    )
+                )
+            }
+        }
+
+        if syncedForCountry.isEmpty {
+            let fallbackLocation = existingByKind[.infantry]?.currentRegionID ?? homeRegionID
+            syncedForCountry.append(
                 NativeArmySnapshot(
                     countryCode: countryCode,
-                    currentRegionID: homeRegionID,
-                    id: "army-\(countryCode)-\(homeRegionID)",
-                    strength: max(1, min(999, totalUnits)),
-                    type: dominantType
+                    currentRegionID: fallbackLocation,
+                    id: "army-\(countryCode)-infantry-\(fallbackLocation)",
+                    strength: 1,
+                    type: .infantry
                 )
             )
         }
-        return updated
+
+        return otherCountryArmies + syncedForCountry
     }
 }

@@ -1,39 +1,30 @@
-# Logs
-logs
+# Logs & local scratch outputs
+logs/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-.build
-Build
 *.local
-server/data
-playwright-report
-test-results
 .key
+outputs/
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+# Build & Xcode artifacts
+.build/
+Build/
+DerivedData/
+.swiftpm/
+*.xcresult
 
-# Xcode user state (should never be committed)
+# Xcode user state (never commit)
 xcuserdata/
 *.xcuserstate
 Apple/PaxHistoriaApple.xcodeproj/xcuserdata/
 Apple/PaxHistoriaApple.xcodeproj/project.xcworkspace/xcuserdata/
 
-# SwiftFormat cache
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.sw?
+
+# Formatter / linter caches
 .swiftformat.cache
+.swiftlint.cache

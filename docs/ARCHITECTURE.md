@@ -107,12 +107,19 @@ Preserve these guardrails:
 
 - Keep prompts anchored to `NativeStrategyContextDatabase.promptPacket`.
 - Keep every AI prompt family connected to the shared mechanics checklist in `NativePromptHarness.mechanicsContract`: turn events, suggestions, advisor answers, diplomacy replies, and summaries should all see economy, public security, insurgency, map conflict, diplomacy, action memory, timeline effects, scenario canon, language, and bounded hex-map nudges.
-- Keep the classic turn path on its single-request budget: one batched envelope call per turn (two only with a repair retry). `ZAITurnPathBudgetTests` enforces this with a counting transport.
+- Keep the classic turn path on its single-request budget: one batched envelope call per turn (two only with a repair retry). `TurnRequestBudgetTests` enforces this with a counting transport.
 - Keep player-facing prose in `state.language`, while identifiers, enum values, dates, and schema keys remain stable.
 - Keep generated events concrete: titles, descriptions, effects, dates, IDs, and linked action IDs must be usable.
 - Keep at least one generated event independent of the player country so the world does not feel player-only.
 - Keep metric deltas clamped before storing state.
 - Do not silently insert fake model output after an AI failure. Surface the error and preserve player-entered context.
+
+## Dual Simulation Modes (Living World vs. Classic)
+
+SwiftHistoria ships two cleanly separated simulation engines selected from the main menu command bar:
+
+- **1936 Living World (`NativeLivingWorldEngine.swift`, `NativeLivingWorldSession.swift`, `NativeLivingWorldUI.swift`, `LivingWorldAtlasMap.swift`, `LivingWorldDrawers.swift`, `LivingWorldOverlays.swift`):** 100% offline, deterministic daily simulation starting on 1 Jan 1936 with country AI brains, global goods markets, living pops, and dynamic fronts. Persists across 3 selectable save slots via `SlotPersistenceStore<LivingWorldState>` and requires no API keys.
+- **2010 Classic (`NativeCampaignStore.swift`, `NativeGameEngine.swift`, `NativeGameShell.swift`):** Quarterly AI-routed geopolitical sandbox anchored on the 2010 world model and scenario archive, persisted across 3 slots with envelope/backup/legacy redundancy and optional Turso mirror (`TursoMirrorClient.swift`).
 
 ## Tests And Verification
 
@@ -136,9 +143,9 @@ Before editing `NativeCampaignStore.swift`:
 - Check `isCurrentStateVersion(_:)` after every await before writing state.
 - Persist after successful state mutation.
 
-Before editing `NativeFoundationModelService.swift`:
+Before editing `AIService.swift`, `AIPromptHarness.swift`, or `AICompletionClient.swift`:
 
-- Keep prompts within `clampedFoundationPrompt`.
+- Keep prompts within `clampedPrompt` / `cloudCharacterLimit`.
 - Keep schema examples and decoder fallbacks synchronized.
 - Keep generated text sanitized.
 - Keep failures explicit; do not hide them behind invented content.
@@ -162,6 +169,6 @@ If you are an LLM agent:
 - Start with `README.md`, this file, and `docs/LLM_MAINTENANCE_GUIDE.md`.
 - Prefer Swift-native files under `Apple/PaxHistoriaApple/` for active product changes.
 - Do not delete or rewrite user edits just because the worktree is dirty.
-- Search before editing: `rg "NativeCampaignStore|NativeGameEngine|NativeFoundationModelService|NativeStrategyContextDatabase"`.
+- Search before editing: `rg "NativeCampaignStore|NativeGameEngine|AIService|AIPromptHarness|NativeStrategyContextDatabase"`.
 - Make comments explain contracts and invariants, not obvious syntax.
 - Keep secret-like values out of logs, docs, commits, and final responses.

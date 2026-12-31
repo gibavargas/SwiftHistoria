@@ -202,7 +202,7 @@ struct NativeOrdersEditorPanel: View {
             HStack {
                 Text("New order")
                     .font(NativeTypography.sectionTitle())
-                    .foregroundStyle(Color.iceBlue)
+                    .foregroundStyle(NativeWarRoomTheme.parchment)
                     .help("Write a policy or action here, or use Quick Actions above.")
                 Spacer()
                 Button {
@@ -210,7 +210,7 @@ struct NativeOrdersEditorPanel: View {
                 } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.body)
-                        .foregroundStyle(Color.iceBlue)
+                        .foregroundStyle(NativeWarRoomTheme.parchment)
                         .padding(4)
                 }
                 .buttonStyle(.plain)
@@ -223,7 +223,7 @@ struct NativeOrdersEditorPanel: View {
                 HStack {
                     Text("Capacity")
                         .font(.system(.caption, design: .monospaced).weight(.bold))
-                        .foregroundStyle(Color.glowingCyan)
+                        .foregroundStyle(NativeWarRoomTheme.brass)
 
                     ProgressView(value: Double(state.administrativeCapacity), total: 100)
                         .tint(nativeCapacityColor(for: state.administrativeCapacity))
@@ -237,18 +237,18 @@ struct NativeOrdersEditorPanel: View {
 
                     Text("Cost: \(preview.cost > 0 ? "\(preview.cost)" : "30") Capacity")
                         .font(.system(.caption2, design: .monospaced).weight(.bold))
-                        .foregroundStyle(exceedsCapacity ? Color.softRed : Color.iceBlue.opacity(0.8))
+                        .foregroundStyle(exceedsCapacity ? NativeWarRoomTheme.threatRed : NativeWarRoomTheme.parchment.opacity(0.8))
                 }
                 .padding(.vertical, 4)
 
                 if exceedsCapacity {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Color.softRed)
+                            .foregroundStyle(NativeWarRoomTheme.threatRed)
                             .font(.caption2)
                         Text("Directive cost exceeds available capacity.")
                             .font(.system(.caption2, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.softRed)
+                            .foregroundStyle(NativeWarRoomTheme.threatRed)
                     }
                 }
 
@@ -279,19 +279,19 @@ struct NativeOrdersEditorPanel: View {
             let capacity = store.state?.administrativeCapacity ?? 100
             let exceeds = cost > capacity
             let isTyping = !store.draftAction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            let editorBorderColor: Color = exceeds ? Color.softRed : (isTyping ? Color.glowingCyan : Color.white.opacity(0.08))
+            let editorBorderColor: Color = exceeds ? NativeWarRoomTheme.threatRed : (isTyping ? NativeWarRoomTheme.brass : Color.white.opacity(0.08))
 
             TextEditor(text: $store.draftAction)
                 .font(.body)
                 .frame(minHeight: 96)
                 .padding(8)
                 .scrollContentBackground(.hidden)
-                .background(Color.deepSlate.opacity(0.5))
+                .background(NativeWarRoomTheme.graphite.opacity(0.5))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay {
                     RoundedRectangle(cornerRadius: 8)
                         .stroke(editorBorderColor, lineWidth: exceeds ? 2 : 1)
-                        .shadow(color: exceeds ? Color.softRed.opacity(0.4) : Color.clear, radius: exceeds ? 4 : 0)
+                        .shadow(color: exceeds ? NativeWarRoomTheme.threatRed.opacity(0.4) : Color.clear, radius: exceeds ? 4 : 0)
                 }
                 .nativeKeyboardDismissButton()
                 .accessibilityLabel("Draft order")
@@ -311,7 +311,7 @@ struct NativeOrdersEditorPanel: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Color.iceBlue)
+            .tint(NativeWarRoomTheme.parchment)
             .foregroundStyle(.black)
             .disabled({
                 let trimmed = store.draftAction.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -409,7 +409,7 @@ struct NativeAdvisorPanel: View {
                         "Which action best improves stability?",
                         "Where should we spend limited capacity?"
                     ],
-                    tint: Color.glowingCyan,
+                    tint: NativeWarRoomTheme.brass,
                     accessibilityPrefix: "native-advisor-starter"
                 ) { prompt in
                     store.draftAdvisorQuestion = prompt
@@ -434,7 +434,7 @@ struct NativeAdvisorPanel: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Color.glowingCyan)
+            .tint(NativeWarRoomTheme.brass)
             .foregroundStyle(.black)
             .disabled(store.isLoadingAdvisor || store.draftAdvisorQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .keyboardShortcut("a", modifiers: [.command, .shift])
@@ -613,7 +613,7 @@ struct NativeDiplomacyPanel: View {
                             "Request a joint border-stability review.",
                             "Offer technology sharing for critical infrastructure."
                         ],
-                        tint: Color.neonTeal,
+                        tint: NativeWarRoomTheme.fieldGreen,
                         accessibilityPrefix: "native-diplomacy-starter"
                     ) { prompt in
                         store.draftDiplomaticMessage = prompt
@@ -631,7 +631,7 @@ struct NativeDiplomacyPanel: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.neonTeal)
+                .tint(NativeWarRoomTheme.fieldGreen)
                 .foregroundStyle(.black)
                 .disabled(store.isLoadingDiplomacy || store.draftDiplomaticMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .keyboardShortcut("d", modifiers: [.command, .shift])
@@ -652,7 +652,7 @@ struct NativeDiplomacyPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("ACTIVE PROPOSALS")
                             .font(.system(.subheadline, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.neonTeal)
+                            .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                             .tracking(1.2)
                             .padding(.top, 8)
 
@@ -863,10 +863,10 @@ struct DiplomacyOfferRow: View {
                 HStack(spacing: 6) {
                     Image(systemName: "signature")
                         .font(.caption)
-                        .foregroundStyle(Color.neonTeal)
+                        .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                     Text("PROPOSAL FROM \(partnerName.uppercased())")
                         .font(.system(.caption2, design: .monospaced).weight(.bold))
-                        .foregroundStyle(Color.neonTeal)
+                        .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                     Spacer()
                 }
 
@@ -885,8 +885,8 @@ struct DiplomacyOfferRow: View {
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
-                            .background(Color.neonTeal.opacity(0.2), in: Capsule())
-                            .foregroundStyle(Color.neonTeal)
+                            .background(NativeWarRoomTheme.fieldGreen.opacity(0.2), in: Capsule())
+                            .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                     }
                     .buttonStyle(.plain)
 
@@ -895,8 +895,8 @@ struct DiplomacyOfferRow: View {
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
-                            .background(Color.alertGold.opacity(0.2), in: Capsule())
-                            .foregroundStyle(Color.alertGold)
+                            .background(NativeWarRoomTheme.alertAmber.opacity(0.2), in: Capsule())
+                            .foregroundStyle(NativeWarRoomTheme.alertAmber)
                     }
                     .buttonStyle(.plain)
 
@@ -905,18 +905,18 @@ struct DiplomacyOfferRow: View {
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
-                            .background(Color.softRed.opacity(0.2), in: Capsule())
-                            .foregroundStyle(Color.softRed)
+                            .background(NativeWarRoomTheme.threatRed.opacity(0.2), in: Capsule())
+                            .foregroundStyle(NativeWarRoomTheme.threatRed)
                     }
                     .buttonStyle(.plain)
                 }
             }
             .padding(12)
-            .background(Color.neonTeal.opacity(0.12))
+            .background(NativeWarRoomTheme.fieldGreen.opacity(0.12))
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.neonTeal.opacity(0.35), lineWidth: 1.5)
+                    .stroke(NativeWarRoomTheme.fieldGreen.opacity(0.35), lineWidth: 1.5)
             }
         }
         .accessibilityIdentifier("native-diplomacy-offer-\(offer.id)")
@@ -942,12 +942,12 @@ struct NativeDiplomaticNetworkPanel: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Diplomatic Network", systemImage: "point.3.connected.trianglepath.dotted")
                 .font(.system(.subheadline, design: .monospaced).weight(.bold))
-                .foregroundStyle(Color.neonTeal)
+                .foregroundStyle(NativeWarRoomTheme.fieldGreen)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 8)], spacing: 8) {
                 ForEach(topActors) { actor in
                     let relation = actor.relationshipScores[state.country.code] ?? 0
-                    let tint: Color = relation >= 25 ? Color.neonTeal : (relation <= -25 ? Color.softRed : Color.alertGold)
+                    let tint: Color = relation >= 25 ? NativeWarRoomTheme.fieldGreen : (relation <= -25 ? NativeWarRoomTheme.threatRed : NativeWarRoomTheme.alertAmber)
                     VStack(alignment: .leading, spacing: 7) {
                         HStack {
                             Text(CountryNameResolver.name(forCode: actor.countryCode, in: state))
@@ -995,13 +995,13 @@ struct NativeTreatyStackPanel: View {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Active Treaties", systemImage: "signature")
                     .font(.system(.subheadline, design: .monospaced).weight(.bold))
-                    .foregroundStyle(Color.iceBlue)
+                    .foregroundStyle(NativeWarRoomTheme.parchment)
 
                 ForEach(acceptedOffers) { offer in
                     HStack(alignment: .top, spacing: 8) {
                         Text(CountryNameResolver.name(forCode: offer.proposerCode, in: state))
                             .font(.system(.caption, design: .default).weight(.black))
-                            .foregroundStyle(Color.neonTeal)
+                            .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                             .frame(width: 100, alignment: .leading)
                             .lineLimit(2)
                         VStack(alignment: .leading, spacing: 3) {
@@ -1016,7 +1016,7 @@ struct NativeTreatyStackPanel: View {
                         Spacer()
                         Text("+\(offer.relationshipEffect)")
                             .font(.system(.caption2, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.neonTeal)
+                            .foregroundStyle(NativeWarRoomTheme.fieldGreen)
                     }
                     .padding(8)
                     .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
@@ -1037,7 +1037,7 @@ struct NativeEventsPanel: View {
             HStack {
                 Label("Events", systemImage: "clock")
                     .font(NativeTypography.sectionTitle())
-                    .foregroundStyle(Color.iceBlue)
+                    .foregroundStyle(NativeWarRoomTheme.parchment)
                     .help("A timeline of everything that has happened in your campaign.")
                 Spacer()
                 if let state, !state.timeline.isEmpty {
@@ -1069,7 +1069,7 @@ struct NativeEventsPanel: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Label("Priority signals", systemImage: "scope")
                             .font(.system(.subheadline, design: .monospaced).weight(.bold))
-                            .foregroundStyle(Color.iceBlue)
+                            .foregroundStyle(NativeWarRoomTheme.parchment)
 
                         ForEach(briefing.highlights) { event in
                             EventCard(event: event)
@@ -1192,14 +1192,14 @@ struct NativeEventFilterBar: View {
                         .padding(.vertical, 6)
                         .background(
                             selectedFilter == filter
-                                ? Color.iceBlue.opacity(0.22)
+                                ? NativeWarRoomTheme.parchment.opacity(0.22)
                                 : Color.white.opacity(0.06),
                             in: Capsule()
                         )
-                        .foregroundStyle(selectedFilter == filter ? Color.iceBlue : .secondary)
+                        .foregroundStyle(selectedFilter == filter ? NativeWarRoomTheme.parchment : .secondary)
                         .overlay {
                             Capsule()
-                                .stroke(selectedFilter == filter ? Color.iceBlue.opacity(0.4) : .clear, lineWidth: 1)
+                                .stroke(selectedFilter == filter ? NativeWarRoomTheme.parchment.opacity(0.4) : .clear, lineWidth: 1)
                         }
                     }
                     .buttonStyle(.plain)
@@ -1230,7 +1230,7 @@ struct NativeLibraryPanel: View {
         NativePanel(accessibilityIdentifier: "native-campaign-library") {
             Label("Save data", systemImage: "folder")
                 .font(NativeTypography.sectionTitle())
-                .foregroundStyle(Color.iceBlue)
+                .foregroundStyle(NativeWarRoomTheme.parchment)
                 .help("Export or import your campaign save file.")
             HStack(spacing: 12) {
                 Button(action: onExportCampaign) {
@@ -1261,7 +1261,7 @@ struct NativeLibraryPanel: View {
             if let message, !message.isEmpty {
                 Text(message)
                     .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(Color.alertGold)
+                    .foregroundStyle(NativeWarRoomTheme.alertAmber)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("native-library-message")
             }
@@ -1314,18 +1314,18 @@ struct FullScreenOrderEditor: View {
                 let capacity = store.state?.administrativeCapacity ?? 100
                 let exceeds = cost > capacity
                 let isTyping = !store.draftAction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                let editorBorderColor: Color = exceeds ? Color.softRed : (isTyping ? Color.glowingCyan : Color.white.opacity(0.12))
+                let editorBorderColor: Color = exceeds ? NativeWarRoomTheme.threatRed : (isTyping ? NativeWarRoomTheme.brass : Color.white.opacity(0.12))
 
                 TextEditor(text: $store.draftAction)
                     .font(NativeWarRoomTheme.bodyFont())
                     .padding(12)
                     .scrollContentBackground(.hidden)
-                    .background(Color.deepSlate.opacity(0.5))
+                    .background(NativeWarRoomTheme.graphite.opacity(0.5))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .overlay {
                         RoundedRectangle(cornerRadius: 12)
                             .stroke(editorBorderColor, lineWidth: exceeds ? 2 : 1)
-                            .shadow(color: exceeds ? Color.softRed.opacity(0.4) : Color.clear, radius: exceeds ? 6 : 0)
+                            .shadow(color: exceeds ? NativeWarRoomTheme.threatRed.opacity(0.4) : Color.clear, radius: exceeds ? 6 : 0)
                     }
                     .padding(.horizontal, 16)
                     .frame(maxHeight: .infinity)
@@ -1338,7 +1338,7 @@ struct FullScreenOrderEditor: View {
                                 .foregroundStyle(NativeWarRoomTheme.mutedInk)
                             Text("\(cost) Capacity")
                                 .font(NativeWarRoomTheme.labelFont(.caption))
-                                .foregroundStyle(exceeds ? Color.softRed : Color.neonTeal)
+                                .foregroundStyle(exceeds ? NativeWarRoomTheme.threatRed : NativeWarRoomTheme.fieldGreen)
                             Spacer()
                             Text("Available: \(state.administrativeCapacity)/\(NativeCampaignStore.maximumAdministrativeCapacity)")
                                 .font(NativeWarRoomTheme.labelFont(.caption))
@@ -1348,11 +1348,11 @@ struct FullScreenOrderEditor: View {
                         if exceeds {
                             HStack(spacing: 6) {
                                 Image(systemName: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(Color.softRed)
+                                    .foregroundStyle(NativeWarRoomTheme.threatRed)
                                     .font(.caption2)
                                 Text("Cost exceeds available administrative capacity.")
                                     .font(NativeWarRoomTheme.labelFont(.caption2))
-                                    .foregroundStyle(Color.softRed)
+                                    .foregroundStyle(NativeWarRoomTheme.threatRed)
                             }
                         }
                     }
@@ -1369,7 +1369,7 @@ struct FullScreenOrderEditor: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.iceBlue)
+                .tint(NativeWarRoomTheme.parchment)
                 .foregroundStyle(.black)
                 .disabled(store.draftAction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || exceeds)
                 .padding(.horizontal, 16)
@@ -1384,7 +1384,7 @@ struct FullScreenOrderEditor: View {
                         Button("Cancel") {
                             isPresented = false
                         }
-                        .foregroundStyle(Color.glowingCyan)
+                        .foregroundStyle(NativeWarRoomTheme.brass)
                     }
                 }
                 .background(NativeWarRoomTheme.blackboard)

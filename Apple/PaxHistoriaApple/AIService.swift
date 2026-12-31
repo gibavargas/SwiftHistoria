@@ -1,14 +1,9 @@
 import Foundation
-import OSLog
-
-#if canImport(FoundationModels)
-    import FoundationModels
-#endif
 
 enum NativePromptHarness {
     static let foundationCharacterLimit = 8500
     static let cloudCharacterLimit = 32000
-    static let trimMarker = "\n\n[Middle context trimmed for the local Apple Foundation Models window. Keep the opening task and closing output constraints authoritative.]\n\n"
+    static let trimMarker = "\n\n[Middle context trimmed for the model context window. Keep the opening task and closing output constraints authoritative.]\n\n"
 
     static let sharedSystemPrompt = """
     You are the game master for SwiftHistoria, a turn-based geopolitical strategy game.
@@ -123,7 +118,3 @@ extension NativeAIService {
         return generated
     }
 }
-
-// The Apple Foundation Models service was retired when strict AI routing made
-// the route unselectable. Its prompt builders live on in NativePromptHarness
-// (+Prompts.swift); the routes below are the only selectable AI surfaces.

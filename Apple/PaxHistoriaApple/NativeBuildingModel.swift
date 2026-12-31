@@ -1,6 +1,6 @@
 import Foundation
 
-enum NativeBuildingKind: String, Codable, CaseIterable, Hashable, Identifiable {
+enum NativeBuildingKind: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
     case fortress
     case market
     case barracks
@@ -20,7 +20,7 @@ enum NativeBuildingKind: String, Codable, CaseIterable, Hashable, Identifiable {
     }
 }
 
-struct NativeBuildingSnapshot: Codable, Hashable, Identifiable {
+struct NativeBuildingSnapshot: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var level: Int
     var ownerCountryCode: String

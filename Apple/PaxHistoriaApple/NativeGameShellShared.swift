@@ -128,7 +128,7 @@ extension View {
         frame(minHeight: minHeight)
             .padding(8)
             .scrollContentBackground(.hidden)
-            .background(Color.deepSlate.opacity(0.5))
+            .background(NativeWarRoomTheme.graphite.opacity(0.5))
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
@@ -140,32 +140,32 @@ extension View {
 func native2010RelationColor(_ relation: Native2010Relation) -> Color {
     switch relation {
     case .ally, .partner:
-        Color.neonTeal
+        NativeWarRoomTheme.fieldGreen
     case .neutral, .watch:
-        Color.alertGold
+        NativeWarRoomTheme.alertAmber
     case .rival:
-        Color.softRed
+        NativeWarRoomTheme.threatRed
     }
 }
 
 func native2010SignalColor(_ level: Native2010SignalLevel) -> Color {
     switch level {
     case .low:
-        Color.neonTeal
+        NativeWarRoomTheme.fieldGreen
     case .medium, .watch:
-        Color.alertGold
+        NativeWarRoomTheme.alertAmber
     case .high:
-        Color.softRed
+        NativeWarRoomTheme.threatRed
     }
 }
 
 func nativeCapacityColor(for capacity: Int) -> Color {
     if capacity >= 70 {
-        Color.neonTeal
+        NativeWarRoomTheme.fieldGreen
     } else if capacity >= 30 {
-        Color.alertGold
+        NativeWarRoomTheme.alertAmber
     } else {
-        Color.softRed
+        NativeWarRoomTheme.threatRed
     }
 }
 
@@ -229,7 +229,7 @@ struct NativeCompactStatusBar: View {
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 11)
-        .glassmorphicCard(borderColor: NativeWarRoomTheme.brass.opacity(0.32), cornerRadius: 8)
+        .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.32), cornerRadius: 8)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("native-compact-status-bar")
     }
@@ -288,29 +288,31 @@ private struct NativeAtlasMetric: View {
 
 struct NativeLatestIntelTicker: View {
     let latestEvent: NativeCampaignEvent?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse = false
 
     var body: some View {
         if let event = latestEvent {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(event.importance == .severe ? Color.softRed : Color.alertGold)
+                    .fill(event.importance == .severe ? NativeWarRoomTheme.threatRed : NativeWarRoomTheme.alertAmber)
                     .frame(width: 6, height: 6)
-                    .opacity(pulse ? 0.3 : 1.0)
-                    .scaleEffect(pulse ? 1.2 : 1.0)
+                    .opacity(reduceMotion ? 1.0 : (pulse ? 0.3 : 1.0))
+                    .scaleEffect(reduceMotion ? 1.0 : (pulse ? 1.2 : 1.0))
                     .onAppear {
+                        guard !reduceMotion else { return }
                         withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
                             pulse = true
                         }
                     }
 
                 Text("Latest event")
-                    .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(Color.glowingCyan)
+                    .font(NativeWarRoomTheme.labelFont(.caption2, weight: .bold))
+                    .foregroundStyle(NativeWarRoomTheme.brass)
 
                 Text(event.title.uppercased())
-                    .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(.white)
+                    .font(NativeWarRoomTheme.labelFont(.caption2, weight: .regular))
+                    .foregroundStyle(NativeWarRoomTheme.ink)
                     .lineLimit(1)
 
                 Spacer()
@@ -318,26 +320,26 @@ struct NativeLatestIntelTicker: View {
                 if let firstEffect = event.strategicEffects.first {
                     let isPos = firstEffect.magnitude >= 0
                     Text("\(isPos ? "+" : "")\(firstEffect.magnitude) \(firstEffect.track.displayName.uppercased())")
-                        .font(.system(.caption2, design: .monospaced).weight(.bold))
-                        .foregroundStyle(isPos ? Color.neonTeal : Color.softRed)
+                        .font(NativeWarRoomTheme.labelFont(.caption2, weight: .bold))
+                        .foregroundStyle(isPos ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.threatRed)
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .glassmorphicCard(borderColor: Color.white.opacity(0.1), cornerRadius: 8)
+            .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.18), cornerRadius: 8)
         } else {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(Color.iceBlue.opacity(0.4))
+                    .fill(NativeWarRoomTheme.parchment.opacity(0.4))
                     .frame(width: 6, height: 6)
                 Text("No events yet")
-                    .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(.secondary)
+                    .font(NativeWarRoomTheme.labelFont(.caption2, weight: .bold))
+                    .foregroundStyle(NativeWarRoomTheme.mutedInk)
                 Spacer()
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .glassmorphicCard(borderColor: Color.white.opacity(0.08), cornerRadius: 8)
+            .warRoomCard(borderColor: NativeWarRoomTheme.brass.opacity(0.14), cornerRadius: 8)
         }
     }
 }
@@ -350,25 +352,25 @@ struct NativeTurnProgressPanel: View {
             HStack(spacing: 8) {
                 ProgressView()
                     .controlSize(.small)
-                    .tint(Color.glowingCyan)
+                    .tint(NativeWarRoomTheme.brass)
                 Text(progress.phase.uppercased())
                     .font(.system(.caption, design: .monospaced).weight(.bold))
-                    .foregroundStyle(Color.glowingCyan)
+                    .foregroundStyle(NativeWarRoomTheme.brass)
                     .lineLimit(1)
                     .minimumScaleFactor(0.78)
                 Spacer()
                 Text("\(progress.completedLanes)/\(progress.totalLanes)")
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(Color.iceBlue)
+                    .foregroundStyle(NativeWarRoomTheme.parchment)
             }
             if let providerSummary = progress.providerSummary {
                 HStack(spacing: 6) {
                     Image(systemName: "cpu")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(Color.alertGold)
+                        .foregroundStyle(NativeWarRoomTheme.alertAmber)
                     Text(providerSummary)
                         .font(.system(.caption, design: .rounded).weight(.semibold))
-                        .foregroundStyle(Color.alertGold)
+                        .foregroundStyle(NativeWarRoomTheme.alertAmber)
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
                 }
@@ -400,7 +402,7 @@ struct NativeTurnProgressPanel: View {
                         Text(reasoningStatus.label)
                             .font(.system(.caption2, design: .monospaced).weight(.bold))
                     }
-                    .foregroundStyle(reasoningStatus == .live ? Color.neonTeal : Color.iceBlue)
+                    .foregroundStyle(reasoningStatus == .live ? NativeWarRoomTheme.fieldGreen : NativeWarRoomTheme.parchment)
 
                     Text(progress.reasoningText ?? "Waiting for reasoning activity.")
                         .font(.system(.caption2, design: .monospaced))
@@ -414,7 +416,7 @@ struct NativeTurnProgressPanel: View {
                 .background(Color.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .stroke(Color.iceBlue.opacity(0.16), lineWidth: 1)
+                        .stroke(NativeWarRoomTheme.parchment.opacity(0.16), lineWidth: 1)
                 }
                 .transaction { transaction in
                     transaction.animation = nil
@@ -423,15 +425,15 @@ struct NativeTurnProgressPanel: View {
             }
 
             ProgressView(value: progress.fraction)
-                .tint(Color.glowingCyan)
+                .tint(NativeWarRoomTheme.brass)
                 .accessibilityIdentifier("native-turn-progress-bar")
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.spaceBlack.opacity(0.86), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(NativeWarRoomTheme.blackboard.opacity(0.86), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.glowingCyan.opacity(0.28), lineWidth: 1)
+                .stroke(NativeWarRoomTheme.brass.opacity(0.28), lineWidth: 1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("native-turn-progress-panel")
