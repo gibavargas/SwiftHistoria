@@ -840,10 +840,11 @@ enum NativeStrategyContextDatabase {
         state: NativeCampaignState,
         events: [NativeCampaignEvent],
         months: Int,
-        targetDate: String
+        targetDate: String,
+        resolvedMarket: LWMarket? = nil
     ) -> [String: NativeEconomicLedger] {
         var nextLedgers = ledgers
-        let resolvedMarket = updatedMarketState(from: state.marketState, state: state, months: months)
+        let resolvedMarket = resolvedMarket ?? updatedMarketState(from: state.marketState, state: state, months: months)
         let goods = LivingWorldFactory.defaultGoods()
         let avgPriceRatio: Double = {
             guard !goods.isEmpty else { return 1.0 }
@@ -3508,6 +3509,7 @@ enum NativeStrategyContextDatabase {
                     state.timeline.insert(event, at: 0)
                     state.eventFlags["soviet_gkchp"] = "gkchp-hardline"
                     state.eventFlags["next_chain"] = "soviet-ogas-launch"
+                    return
                 }
             } else if state.eventFlags["next_chain"] == "soviet-ogas-launch", state.eventFlags["soviet_ogas_resolved"] == nil {
                 let isPlayerTarget = (state.country.code == "RUS" || state.country.code == "SOV")
@@ -3564,6 +3566,7 @@ enum NativeStrategyContextDatabase {
                     state.timeline.insert(event, at: 0)
                     state.eventFlags["soviet_ogas_resolved"] = "ogas-military"
                     state.eventFlags.removeValue(forKey: "next_chain")
+                    return
                 }
             }
         }
@@ -3632,6 +3635,7 @@ enum NativeStrategyContextDatabase {
                 state.timeline.insert(event, at: 0)
                 state.eventFlags["fashoda_crisis"] = "fashoda-condominium"
                 state.eventFlags["next_chain"] = "fashoda-continental-league"
+                return
             }
         }
 

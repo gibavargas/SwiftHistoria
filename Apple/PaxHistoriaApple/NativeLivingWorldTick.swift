@@ -251,28 +251,31 @@ enum LivingWorldTick {
 
         // 2. Production: buildings consume inputs, produce output, pay wages.
         var market = world.market
+        market.resetOrders()
         for code in world.sortedCountryCodes() {
             guard var country = world.countries[code] else { continue }
-            var revenue = 0.0
-            var wages = 0.0
+            var totalValueAdded = 0.0
             for index in country.buildings.indices {
                 let building = country.buildings[index]
                 let efficiency = country.infrastructure / 100.0
                 let output = Double(building.levels) * building.staffing * (building.type.workersPerLevel / 1000.0) * efficiency
                 market.addSupply(output, goodID: building.type.outputGood)
                 let price = market.price(for: building.type.outputGood)
-                revenue += output * price * 0.01
+                let buildingRevenue = output * price * 0.01
+                var inputCost = 0.0
                 for (inputID, amount) in building.type.inputGoods {
                     market.addDemand(output * amount, goodID: inputID)
-                    wages -= output * amount * market.price(for: inputID) * 0.01
+                    inputCost += output * amount * market.price(for: inputID) * 0.01
                 }
-                wages += output * 0.008
-                let profit = revenue - wages
+                let buildingWages = output * 0.008
+                let profit = buildingRevenue - inputCost - buildingWages
                 country.buildings[index].lastProfit = profit
+                totalValueAdded += max(0, buildingRevenue - inputCost)
             }
             // Treasury: taxes + spending.
             let balance = country.pops.total * (country.taxLevel * 0.02 - (0.008 + country.spendingLevel * 0.012))
-            country.treasury += balance
+            let industrialTax = totalValueAdded * country.taxLevel * 0.15
+            country.treasury += balance + industrialTax
             if country.treasury < 0 {
                 country.debt += -country.treasury
                 country.treasury = 0
@@ -289,7 +292,7 @@ enum LivingWorldTick {
             let luxuryElastic = min(2.0, max(0.5, LWMarket.elasticDemand(basePrice: 45, price: market.price(for: "luxury_food"))))
             market.addDemand(country.pops.total * 0.06 * max(0, (country.standardOfLiving - 10) / 10) * luxuryElastic, goodID: "luxury_food")
             // Standard of living drifts with market participation + spending.
-            let solTarget = 8.0 + country.spendingLevel * 6 + min(10, revenue * 0.02) - country.radicals * 4
+            let solTarget = 8.0 + country.spendingLevel * 6 + min(10, totalValueAdded * 0.02) - country.radicals * 4
             country.standardOfLiving += (solTarget - country.standardOfLiving) * 0.01
             world.countries[code] = country
         }
@@ -445,7 +448,7 @@ enum LivingWorldTick {
         }
 
         // 7.5. Alternative History & Dynamic Causality Event Chains
-        if !world.eventFlags.isEmpty {
+        if world.interactiveDecisionsEnabled {
             let chainEvents = processEventChains(world: &world, rng: rng)
             newEvents.append(contentsOf: chainEvents)
         }
@@ -506,7 +509,7 @@ enum LivingWorldTick {
         } else {
             // Autonomous AI nation resolution: world progresses without player action
             if let country = world.countries[event.countryCode] {
-                let chosenOption = chooseAIOption(for: country, event: event, rng: rng)
+                let chosenOption = chooseAIOption(for: country, event: event, rng: rng, language: world.language)
                 world = applyDecisionEffects(world: world, countryCode: event.countryCode, decision: event, option: chosenOption)
                 world.completedChainEvents.append(event.id)
                 world.eventFlags.removeAll { $0 == event.id }
@@ -858,7 +861,7 @@ enum LivingWorldTick {
         }
 
         // Radicalization crisis (radicals > 30%)
-        if let unrestCountry = world.countries.values.first(where: { $0.radicals >= 0.30 }),
+        if let unrestCountry = world.sortedCountryCodes().compactMap({ world.countries[$0] }).first(where: { $0.radicals >= 0.30 }),
            !completed.contains("lw-general-strike-\(unrestCountry.code)")
         {
             return LWDecisionEvent(
@@ -904,7 +907,7 @@ enum LivingWorldTick {
         }
 
         // Treasury insolvency / debt spiral
-        if let brokeCountry = world.countries.values.first(where: { $0.treasury <= 2.0 && $0.taxLevel >= 0.30 }),
+        if let brokeCountry = world.sortedCountryCodes().compactMap({ world.countries[$0] }).first(where: { $0.treasury <= 2.0 && $0.taxLevel >= 0.30 }),
            !completed.contains("lw-debt-spiral-\(brokeCountry.code)")
         {
             return LWDecisionEvent(
@@ -1170,17 +1173,17 @@ enum LivingWorldTick {
         }
 
         // Periodic milestone sampling from alternative history & country-specific catalogs
-        if day > 0, day % 10 == 0 {
-            let candidateIndex = (day / 10) % NativeAlternativeHistoryCatalog.events.count
+        if day >= 30, day % 30 == 0, !NativeAlternativeHistoryCatalog.events.isEmpty {
+            let candidateIndex = ((day / 30) - 1) % NativeAlternativeHistoryCatalog.events.count
             let candidateEvent = NativeAlternativeHistoryCatalog.events[candidateIndex]
             if !completed.contains(candidateEvent.id) {
                 let target = resolveTarget(preferredCodes: [candidateEvent.strategicEffects.first?.target ?? "GLOBAL"], world: world)
                 return NativeAlternativeHistoryCatalog.livingWorldDecision(from: candidateEvent, day: day, targetCountry: target, language: world.language)
             }
-        } else if day > 0, day % 10 == 5, let player = world.playerCountryCode {
+        } else if day >= 15, day % 30 == 15, let player = world.playerCountryCode {
             let countryEvents = NativeCountryEventsCatalog.events(forCountryCode: player)
             if !countryEvents.isEmpty {
-                let candidateIndex = (day / 5) % countryEvents.count
+                let candidateIndex = ((day - 15) / 30) % countryEvents.count
                 let candidateEvent = countryEvents[candidateIndex]
                 if !completed.contains(candidateEvent.id) {
                     return NativeAlternativeHistoryCatalog.livingWorldDecision(from: candidateEvent, day: day, targetCountry: player, language: world.language)
@@ -1207,7 +1210,9 @@ enum LivingWorldTick {
         if let player = world.playerCountryCode, let pc = world.countries[player], pc.radicals > 0.20 {
             return player
         }
-        let sorted = world.countries.values.sorted { $0.radicals > $1.radicals }
+        let sorted = world.countries.values.sorted { lhs, rhs in
+            lhs.radicals == rhs.radicals ? lhs.code < rhs.code : lhs.radicals > rhs.radicals
+        }
         return sorted.first?.code ?? (world.playerCountryCode ?? "USA")
     }
 

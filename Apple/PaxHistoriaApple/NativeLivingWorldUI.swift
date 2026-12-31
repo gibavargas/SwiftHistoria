@@ -78,96 +78,6 @@ struct LivingWorldMenuCommentary: View {
     }
 }
 
-/// Mode picker shown when starting a new match: Living World (day-based,
-/// offline) vs Classic (LLM quarterly turns via the hash bridge).
-struct LivingWorldModePicker: View {
-    @Binding var selectedMode: NativeSimulationMode
-    let onStartLivingWorld: () -> Void
-    @State private var hasExistingSave = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("SIMULATION MODE", systemImage: "dial.medium.fill")
-                    .font(NativeWarRoomTheme.labelFont(.caption, weight: .bold))
-                    .tracking(1.1)
-                    .foregroundStyle(NativeWarRoomTheme.brass)
-                Spacer()
-                Text(selectedMode == .livingWorld ? "DAILY ENGINE" : "TURN-BASED AI")
-                    .font(NativeWarRoomTheme.labelFont(.caption2, weight: .semibold))
-                    .foregroundStyle(NativeWarRoomTheme.signalCyan)
-            }
-
-            ForEach(NativeSimulationMode.allCases) { mode in
-                let isSelected = selectedMode == mode
-                Button {
-                    selectedMode = mode
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(isSelected ? NativeWarRoomTheme.brass : NativeWarRoomTheme.mutedInk)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(mode.title)
-                                .font(NativeWarRoomTheme.displayFont(.subheadline, weight: .bold))
-                                .foregroundStyle(NativeWarRoomTheme.ink)
-                            Text(mode.subtitle)
-                                .font(NativeWarRoomTheme.bodyFont(.caption, weight: .regular))
-                                .foregroundStyle(NativeWarRoomTheme.mutedInk)
-                                .multilineTextAlignment(.leading)
-                        }
-                        Spacer()
-                    }
-                    .padding(11)
-                    .background(
-                        isSelected
-                            ? NativeWarRoomTheme.olivePanel.opacity(0.95)
-                            : NativeWarRoomTheme.archiveShadow.opacity(0.75)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(
-                                isSelected ? NativeWarRoomTheme.brass.opacity(0.65) : NativeWarRoomTheme.brass.opacity(0.16),
-                                lineWidth: isSelected ? 1.5 : 1
-                            )
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("native-mode-\(mode.rawValue)")
-            }
-
-            if selectedMode == .livingWorld {
-                Button {
-                    onStartLivingWorld()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "play.fill")
-                        Text("LAUNCH LIVING WORLD")
-                            .font(NativeWarRoomTheme.labelFont(.caption, weight: .bold))
-                            .tracking(0.8)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 34)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(NativeWarRoomTheme.brass.opacity(0.85))
-                .foregroundStyle(NativeWarRoomTheme.blackboard)
-            }
-
-            if hasExistingSave {
-                Label("A Living World save exists — starting a new match will replace it.", systemImage: "exclamationmark.triangle.fill")
-                    .font(NativeWarRoomTheme.bodyFont(.caption, weight: .medium))
-                    .foregroundStyle(NativeWarRoomTheme.alertAmber)
-            }
-        }
-        .padding(14)
-        .warRoomDossier(borderColor: NativeWarRoomTheme.brass.opacity(0.24), cornerRadius: 10)
-        .onAppear {
-            hasExistingSave = LivingWorldSession.hasSave(slot: 1, directory: LivingWorldMenuCommentary.defaultDirectory)
-        }
-    }
-}
-
 // MARK: - ISO <-> Living World Code Bridge
 
 private enum LWMapCodeBridge {
@@ -337,6 +247,7 @@ struct LivingWorldGameView: View {
     @StateObject private var session: LivingWorldSession
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     private let onExit: (() -> Void)?
 
@@ -350,12 +261,16 @@ struct LivingWorldGameView: View {
     @State private var alertPulse = false
 
     init(playerCountryCode: String, slot: Int = 1, onExit: (() -> Void)? = nil) {
-        _session = StateObject(wrappedValue: LivingWorldSession(playerCountryCode: playerCountryCode, slot: slot))
+        _session = StateObject(wrappedValue: LivingWorldSession(
+            playerCountryCode: playerCountryCode,
+            slot: slot,
+            interactiveDecisions: true
+        ))
         self.onExit = onExit
     }
 
     var body: some View {
-        ZStack {
+        let content = ZStack {
             NativeWarRoomTheme.blackboard
                 .ignoresSafeArea()
 
@@ -414,6 +329,26 @@ struct LivingWorldGameView: View {
                 alertPulse = true
             }
         }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .inactive || newPhase == .background {
+                session.persistNow()
+            }
+        }
+        .onDisappear {
+            session.persistNow()
+        }
+
+        return withTerminationFlush(content)
+    }
+
+    private func withTerminationFlush(_ content: some View) -> some View {
+        #if os(macOS)
+            content.onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                session.persistNow()
+            }
+        #else
+            content
+        #endif
     }
 
     // MARK: Map Workspace + Country Dossier Overlay

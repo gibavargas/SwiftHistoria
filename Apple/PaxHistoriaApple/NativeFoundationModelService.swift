@@ -65,7 +65,7 @@ enum NativeAIProviderPreference: String, CaseIterable {
     var subtitle: String {
         switch self {
         case .nvidia:
-            "Use MiniMax-M3, Kimi-K2.6, and DeepSeek-V4-Flash through the NVIDIA API. Requests never switch providers automatically."
+            "Use MiniMax-M3.1-Flash, Kimi-K2.6, and DeepSeek-V4-Flash-0731 through the NVIDIA API. Requests never switch providers automatically."
         case .openRouter:
             "Use OpenRouter's unified Free Models Router directly. Requests never switch providers automatically."
         }
@@ -98,14 +98,9 @@ protocol NativeAIService {
     func generateSuggestedActions(for state: NativeCampaignState) async throws -> [NativeSuggestedAction]
     func generateAdvisorBrief(for state: NativeCampaignState, question: String) async throws -> String
     func generateDiplomaticReply(for state: NativeCampaignState, thread: NativeDiplomaticThread, message: String) async throws -> String
-    func generateRivalAgentTurns(for state: NativeCampaignState) async throws -> [NativeRivalAgentTurn]
 }
 
 extension NativeAIService {
-    func generateRivalAgentTurns(for _: NativeCampaignState) async throws -> [NativeRivalAgentTurn] {
-        []
-    }
-
     func generateTurn(
         for state: NativeCampaignState,
         months: Int,
